@@ -10,6 +10,8 @@ partitioned reindex, retention management, and safe delete‑stale.
 Related: [Schema](Schema), [Indexer](Indexer), [CLI](CLI),
 [Observability](Observability), [DX](DX), [Troubleshooting](Troubleshooting)
 
+---
+
 ## Overview
 
 Blue/green keeps downtime minimal and rollbacks safe:
@@ -26,7 +28,7 @@ Blue/green keeps downtime minimal and rollbacks safe:
 See: [Schema](Schema),
 [Indexer](Indexer), [CLI](CLI)
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Schema lifecycle: diff → apply → validate → swap → rollback
 
@@ -46,13 +48,7 @@ See: [Schema](Schema),
   `search_engine.alias.swap` (swap often occurs within `schema.apply`). See
   [Observability](Observability).
 
-### Alias swap
-
-An alias equals the logical collection name. Promotion swaps the alias target to the new
-physical in a single call the server treats atomically. If it already points to the target,
-no‑op. Retention never deletes the alias target.
-
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Indexer overview: sources, Mapper DSL, partitions, hooks, dispatcher
 
@@ -74,7 +70,7 @@ no‑op. Retention never deletes the alias target.
 
 See: [Indexer](Indexer), [CLI](CLI), [Observability](Observability)
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## CLI tasks & expected outcomes
 
@@ -101,7 +97,7 @@ rails 'search_engine:index:delete_stale[products]'
   - Preconditions: `stale_filter_by` defined; strict mode or dry‑run configured as needed
   - Expected: summary of candidates and deletions (or preview in dry‑run)
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Apply flow
 
@@ -119,7 +115,7 @@ sequenceDiagram
   Eng-->>TS: Retain old physicals (drop beyond window)
 ```
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Partitioned rebuild flow
 
@@ -140,7 +136,7 @@ sequenceDiagram
   Disp-->>Obs: Finalize summary
 ```
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Retention & delete‑stale
 
@@ -160,7 +156,7 @@ See: [Indexer](Indexer), [CLI](CLI)
 Configure strict mode and optional estimation to avoid large, accidental purges. Exits with
 non‑success when thresholds are violated under strict settings.
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Safety, performance & tuning
 
@@ -174,7 +170,7 @@ non‑success when thresholds are violated under strict settings.
 See: [Deferred Typesense Features](Deferred%20Typesense%20Features),
 [Observability](Observability)
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Debugging & DX
 
@@ -186,7 +182,7 @@ See: [Deferred Typesense Features](Deferred%20Typesense%20Features),
 
 See: [DX](DX), [Observability](Observability), [CLI](CLI)
 
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
+---
 
 ## Troubleshooting
 
@@ -201,8 +197,6 @@ See: [DX](DX), [Observability](Observability), [CLI](CLI)
 Ensure the API key can create collections, update aliases, and delete collections. Validate
 with `search_engine:doctor`; confirm host/port/protocol and timeouts. For CI, inject keys via
 ENV. See [CLI](CLI) and [Troubleshooting](Troubleshooting).
-
-[Back to top ⤴](#schema--indexer--end-to-end-guide)
 
 ---
 

@@ -1,6 +1,5 @@
 [← Back to Index](Home)
 
-
 Related: [CLI](CLI), [Troubleshooting → Schema](Troubleshooting#schema)
 
 The schema layer turns a model class (our DSL) into a Typesense-compatible schema hash and compares it to the live, currently aliased physical collection to surface drift.

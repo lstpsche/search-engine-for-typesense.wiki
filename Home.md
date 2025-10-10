@@ -8,6 +8,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Quickstart](Quickstart) — minimal setup and first query
 - [Installation](Installation)
 - [Configuration](Configuration)
+- [Roadmap](Roadmap) - see available options
 
 ## Guides
 

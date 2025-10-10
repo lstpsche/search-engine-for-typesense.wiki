@@ -1,7 +1,5 @@
 [← Back to Index](Home)
 
-## Indexer
-
 Related: [Schema](Schema), [CLI](CLI), [Observability](Observability)
 
 Stream documents into a physical collection via JSONL bulk import with retries, stable memory, and notifications.

@@ -30,6 +30,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Schema](Schema)
 - [Indexer](Indexer)
 - [Multi‑search](Multi-search)
+- [Deletion](Deletion)
 
 ## CLI
 

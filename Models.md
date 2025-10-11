@@ -95,3 +95,101 @@ See also: [Materializers](Materializers).
 The collection registry uses a copy-on-write Hash guarded by a small Mutex. Reads are lock-free and writes are atomic, which makes it safe under concurrency and friendly to Rails code reloading in development.
 
 See also: [Relation](Relation).
+
+## Nested fields (object / object[])
+
+When you need to store nested objects:
+
+- Declare the base attribute as `:object` (single) or `[:object]` (array of objects).
+- Prefer declaring subfields inline via the `nested:` option on `attribute`.
+
+Rules:
+
+- If base is `:object`, subfields compile to scalar Typesense types (e.g., `float`).
+- If base is `[:object]`, subfields compile to array Typesense types (e.g., `float[]`).
+- The schema compiler auto-enables `enable_nested_fields` at collection level when any object/object[] is present.
+
+Example (inline nested):
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection :products
+
+  attribute :retail_prices, [:object], nested: {
+    current_price: :float,
+    general_price: :float,
+    current_discount_percent: :float,
+    current_minimum_quantity: :integer,
+    price_type: :string,
+    start_date: :string,
+    end_date: :string
+  }
+end
+```
+
+Backlinks: [Schema](Schema), [Home](Home)
+
+## Per‑model default `query_by`
+
+You can set a default `query_by` for a collection at the model level. This
+value participates in the usual precedence: relation options override model
+default, which overrides global config (`SearchEngine.config.default_query_by`).
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection :products
+  query_by :name, :description
+  # also accepts a comma string: query_by "name, description"
+end
+
+# Effective precedence inside compile
+# relation.options(query_by: ...) > model.query_by > config.default_query_by
+```
+
+Return value on write is `self` to allow macro chaining; when called with no
+arguments it returns the canonical comma‑separated String or `nil` if unset.
+
+Backlinks: [Configuration](Configuration), [Relation](Relation)
+
+## Attribute options reference
+
+Attributes accept additional options to influence schema and query behavior.
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection :products
+
+  attribute :title, :string, sort: true, optional: false, infix: true
+  attribute :tags,  [:string], empty_filtering: true
+  attribute :name,  :string, locale: "en"
+end
+```
+
+Supported options and constraints:
+
+- `locale: String` — only for `:string` or `[:string]` attributes.
+- `sort: true|false` — mark field sortable in schema.
+- `optional: true|false` — marks field optional; enables `<name>_blank` flag in schema.
+- `infix: true|false` — enable Typesense infix for this field in schema.
+- `empty_filtering: true|false` — only for array types (e.g., `[:string]`);
+  enables `<name>_empty` hidden field for safe empty‑array filtering.
+
+See also how these options appear in the compiled schema and diffs in
+[Schema](Schema) (keys: `locale`, `sort`, `optional`, `infix`).
+
+### Declaring nested subfields with `nested`
+
+As an alternative to inline `nested:` on `attribute`, you can declare subfields
+after the base attribute is defined as `:object` or `[:object]`:
+
+```ruby
+attribute :retail_prices, [:object]
+nested :retail_prices,
+  current_price: :float,
+  price_type: :string
+```
+
+When the base is `:object`, nested subfield types are scalar (e.g., `:float`).
+When the base is `[:object]`, nested subfield types are arrays (e.g., `[:float]`).
+
+Backlinks: [Schema](Schema), [Field Selection](<Field Selection>), [Indexer](Indexer)

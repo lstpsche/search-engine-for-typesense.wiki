@@ -91,3 +91,13 @@ Related: [Observability](Observability), [CLI](CLI), [Testing](Testing)
 - Too much PII in logs
   - Redaction rules mask secrets and filter literals; use `params_preview`
   - See [Observability → Redaction rules](Observability#payload-reference)
+
+## Deletion
+
+- No effect / deleted 0 docs
+  - Verify `into:` points to the intended physical (or rely on alias)
+  - Ensure filter is correct; try `rel.dry_run!` first to preview
+  - See [Deletion](Deletion)
+- Empty input error
+  - `delete_by` requires a non‑blank String or a non‑empty Hash
+  - See [Deletion → Model‑level](Deletion#model%E2%80%91level-delete_by)

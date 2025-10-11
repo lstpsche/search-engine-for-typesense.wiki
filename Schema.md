@@ -75,6 +75,25 @@ If declared in the DSL in the future, the builder may include top-level options 
 - The option is included in `Schema.apply!` create payloads and appears under `collection_options` in `Schema.diff`.
 - If you don't need nested objects, consider flattening fields or storing JSON as a `:string`.
 
+#### Declaring nested subfields
+
+Declare subfields inline via the `nested:` option on the base attribute:
+
+```ruby
+attribute :retail_prices, [:object], nested: {
+  current_price: :float,
+  general_price: :float,
+  current_discount_percent: :float,
+  current_minimum_quantity: :integer,
+  price_type: :string
+}
+```
+
+Multiplicity rule:
+
+- Base `:object` → subfields are scalars (`float`, `int64`, `string`).
+- Base `[:object]` → subfields are arrays (`float[]`, `int64[]`, `string[]`).
+
 See also: Typesense docs on `enable_nested_fields` in `collections.create` (`typesense.org`).
 
 ## Diff shape

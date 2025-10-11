@@ -148,6 +148,17 @@ end
 SearchEngine::Indexer.rebuild_partition!(SearchEngine::Product, partition: shop_id)
 ```
 
+#### Model-level shortcut
+
+You can call the same operation directly on the collection model. This delegates to the Indexer and returns the same `SearchEngine::Indexer::Summary` (or an Array when multiple partitions are provided).
+
+```ruby
+SearchEngine::Product.rebuild_partition!(partition: shop_id)
+SearchEngine::Product.rebuild_partition!(partition: shop_id, into: "optional_physical_collection")
+# Multiple keys return an Array<Summary>:
+SearchEngine::Product.rebuild_partition!(partition: [1, 2, 3])
+```
+
 ```mermaid
 sequenceDiagram
   participant Orchestrator

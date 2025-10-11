@@ -24,7 +24,7 @@ This is what is currently developed (🟣), verified (debugged 🟢), and planne
     - Docs: [Search parameters](https://typesense.org/docs/0.25.x/api/search.html)
   - 🟣 Multi-search (federated)
     - Docs: [Multi-search](https://typesense.org/docs/0.25.x/api/multi-search.html)
-  - 🟢 URL caching knobs `use_cache`, `cache_ttl`
+  - 🟣 URL caching knobs `use_cache`, `cache_ttl`
     - Docs: [Search parameters](https://typesense.org/docs/0.25.x/api/search.html)
 
 - Relation DSL → Search parameters

@@ -68,6 +68,15 @@ Joins:
 
 If declared in the DSL in the future, the builder may include top-level options like `default_sorting_field`, `token_separators`, `symbols_to_index`. Today, these are omitted to avoid noisy diffs.
 
+### Nested fields (auto-enabled)
+
+- When any attribute is declared with type `:object` or `[:object]`, the schema compiler will automatically set `enable_nested_fields: true` at the collection level.
+- This is required by Typesense to accept `object` / `object[]` field types; otherwise the server responds with `400 RequestMalformed`.
+- The option is included in `Schema.apply!` create payloads and appears under `collection_options` in `Schema.diff`.
+- If you don't need nested objects, consider flattening fields or storing JSON as a `:string`.
+
+See also: Typesense docs on `enable_nested_fields` in `collections.create` (`typesense.org`).
+
 ## Diff shape
 
 ```text

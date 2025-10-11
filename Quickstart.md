@@ -69,6 +69,17 @@ SearchEngine::Product.indexate(partition: shop_id)
 
 See [Indexer](Indexer#model-indexation-indexate) for details.
 
+### Rebuild a partition directly (optional)
+
+For one-off reindexing by key, call the model-level helper:
+
+```ruby
+SearchEngine::Product.rebuild_partition!(partition: shop_id)
+SearchEngine::Product.rebuild_partition!(partition: shop_id, into: "optional_physical_collection")
+```
+
+See [Indexer → Partitioning](Indexer#partitioning) for the partitioning DSL.
+
 ## First query (curl-free)
 
 Open `rails console` and paste the trailing line from the snippet above. It runs against Typesense

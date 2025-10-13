@@ -96,6 +96,34 @@ Notes:
 - `:id` may be provided explicitly; otherwise it is computed via `identify_by`. If absent, Typesense may generate one.
 - By default, targets the alias (logical) collection; pass `into: "physical_name"` to override.
 
+### Custom instance methods
+
+Hydrated results are instances of your model class, so any instance methods you define are available on results.
+
+```ruby
+class SearchEngine::Shop < SearchEngine::Base
+  collection :shops
+
+  attribute :shop_brand_id, :integer
+
+  index do
+    # ... indexation logic ...
+  end
+
+  def shop_brand_name
+    @shop_brand_name ||= ::ShopBrand.find_by(id: shop_brand_id).name
+  end
+end
+
+SearchEngine::Shop.first.shop_brand_name
+# => "Sample ShopBrand Name"
+```
+
+Notes:
+
+- Declared attributes get `attr_reader`s automatically (e.g., `shop_brand_id`).
+- See also: [Relation](Relation), [Materializers](Materializers)
+
 ### Inheritance
 
 Attributes declared in a parent class are inherited by subclasses. A subclass may override an attribute by redeclaring it:

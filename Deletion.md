@@ -63,6 +63,23 @@ Rules:
 - `partition:` is passed to the resolver (see next section).
 - Return value is the number of deleted documents the server reports.
 
+## Instance‑level: delete (single record)
+
+Delete a single hydrated record by its document id.
+
+```ruby
+product = SearchEngine::Product.find_by(product_id: 123123)
+product.delete # => 1 when deleted, 0 when nothing matched
+
+# Options (parity with relation delete_all)
+product.delete(into: "products_20251011_120000_001", partition: 123, timeout_ms: 2_000)
+```
+
+Notes:
+- The record id is taken from hydrated `id` when present, otherwise computed via the model’s `identify_by` strategy.
+- If the id cannot be determined, an error is raised.
+- Calling `delete` on a Relation is not supported; use `delete_all`.
+
 ## Low‑level helper: SearchEngine::Deletion.delete_by
 
 ```ruby

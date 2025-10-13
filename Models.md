@@ -27,6 +27,16 @@ SearchEngine.collection_for(:products)
 #=> SearchEngine::Product
 ```
 
+#### Convenience: find by id
+
+```ruby
+SearchEngine::Product.find("SKU-1")
+# same as:
+SearchEngine::Product.find_by(id: "SKU-1")
+```
+
+Note: `.find` is available on the model class only; it is not delegated to relations.
+
 ### Errors
 
 - Unknown collection: raises `ArgumentError` with a helpful message
@@ -63,6 +73,28 @@ Rules and behavior:
 - `attribute :id, ...` is invalid and raises. Use `identify_by`.
 - Any `id` returned from `index -> map` is ignored.
 - Inspect output renders `id` first regardless of whether it was declared.
+
+### Creating documents
+
+Use `Model.create(attrs)` to insert a single document into the backing collection and get a hydrated instance back.
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection :products
+  attribute :name, :string
+  identify_by :sku
+end
+
+product = SearchEngine::Product.create(name: "Milk", sku: "SKU-1")
+#=> #<SearchEngine::Product @id="SKU-1" @name="Milk" @doc_updated_at=...>
+```
+
+Notes:
+
+- Validates required fields (respects `optional:`). Unknown fields are rejected when `mapper.strict_unknown_keys` is enabled.
+- Automatically sets `doc_updated_at` and hidden flags (`*_empty`, `*_blank`) when present in schema.
+- `:id` may be provided explicitly; otherwise it is computed via `identify_by`. If absent, Typesense may generate one.
+- By default, targets the alias (logical) collection; pass `into: "physical_name"` to override.
 
 ### Inheritance
 

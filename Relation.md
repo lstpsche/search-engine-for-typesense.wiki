@@ -44,6 +44,8 @@ r_2.empty?     #=> false
 
 See [Materializers](Materializers) for execution methods (`to_a`, `each`, `first`, `last`, `take`, `pluck`, `ids`, `count`, `exists?`).
 
+> Note: `.find(id)` exists only on the model class as a convenience alias for `find_by(id: id)`. It is intentionally not available on relations.
+
 ## Lifecycle
 
 ```mermaid

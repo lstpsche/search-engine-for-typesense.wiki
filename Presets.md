@@ -154,11 +154,11 @@ flowchart TD
   P[Preset mode] -->|lock| C{key in locked_domains?}
   P -->|merge/only| J[No conflict detection]
   C -- yes --> D[Drop key from params]
-  D --> E[Record conflict {key, reason: locked_by_preset}]
-  E --> F[Emit event search_engine.preset.conflict once]
+  D --> E["Record conflict {key, reason: locked_by_preset}"]
+  E --> F["Emit event search_engine.preset.conflict once"]
   D --> G[Final params]
   C -- no --> G
-  G --> H[Relation#explain includes preset + conflicts]
+  G --> H["Relation#explain includes preset + conflicts"]
 ```
 
 ## Multi‑search
@@ -182,13 +182,13 @@ end
 
 ```mermaid
 flowchart TD
-  A[Relation] --> B[to_typesense_params]
-  B --> C[Per‑search payload]
+  A[Relation] --> B["to_typesense_params"]
+  B --> C["Per-search payload"]
   C --> D{preset_mode}
   D -- merge --> E[Pass through]
-  D -- only --> F[Keep collection,q,page,per_page + preset]
+  D -- only --> F["Keep collection,q,page,per_page + preset"]
   D -- lock --> G[Drop keys in locked_domains]
-  E --> H[searches[]]
+  E --> H["searches[]"]
   F --> H
   G --> H
 ```

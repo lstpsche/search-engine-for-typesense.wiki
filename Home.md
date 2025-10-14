@@ -22,6 +22,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Presets](Presets)
 - [Curation](Curation)
 - [Materializers](Materializers)
+- [Collections Graph](<Collections Graph>)
 
 ## API
 
@@ -31,6 +32,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Indexer](Indexer)
 - [Multi‑search](Multi-search)
 - [Deletion](Deletion)
+- [Collections Graph](<Collections Graph>)
 
 ## CLI
 

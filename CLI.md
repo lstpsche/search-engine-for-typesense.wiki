@@ -1,7 +1,7 @@
 [← Back to Index](Home)
 
 
-Related: [Troubleshooting → CLI](Troubleshooting#cli), [Observability → OpenTelemetry](Observability#opentelemetry)
+Related: [TUIT](TUIT), [Troubleshooting → CLI](Troubleshooting#cli), [Observability → OpenTelemetry](Observability#opentelemetry)
 
 Operator-focused tasks for schema lifecycle and indexing. All tasks are thin facades over documented APIs with small, structured instrumentation.
 

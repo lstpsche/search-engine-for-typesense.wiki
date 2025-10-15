@@ -189,6 +189,33 @@ end
 
 Backlinks: [Schema](Schema), [Home](Home)
 
+## Model scopes (ActiveRecord-like)
+
+Define reusable, chainable scopes on your model. Scopes are evaluated against a fresh Relation (`all`) and must return a `SearchEngine::Relation`.
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection :products
+
+  scope :active, -> { where(active: true) }
+  scope :mob_app_eligible, -> { where(active: true, blocked: false, mob_app_eligible: true) }
+  scope :by_store, ->(store_id) { where(store_id: store_id) }
+end
+
+# Usage
+SearchEngine::Product
+  .active
+  .mob_app_eligible
+  .by_store(params[:store_id])
+  .search(params[:search_query])
+```
+
+Notes:
+
+- Scopes are class methods created by `scope :name, ->{ ... }`.
+- The block is executed with `self` set to a fresh Relation; return a Relation (or `nil` to fallback to `all`).
+- You can pass parameters to scopes (e.g., `by_store(id)`).
+
 ## Per‑model default `query_by`
 
 You can set a default `query_by` for a collection at the model level. This

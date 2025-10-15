@@ -1,7 +1,7 @@
 [← Back to Index](Home)
 
 
-Related: [Observability](Observability), [Field selection](<Field Selection>), [Troubleshooting → Joins](Troubleshooting#joins)
+Related: [Observability](Observability), [Field selection](<Field Selection>), [Troubleshooting → Joins](Troubleshooting#joins), [References & JOINs — Deep dive](References%20Joins%20Deep%20Dive)
 
 Server‑side joins require lightweight association metadata declared on your model class. This page documents the model‑level DSL, the per‑class registry, how the relation compiles joined selections/filters/sorts, and the instrumentation emitted during compile.
 
@@ -9,7 +9,7 @@ See example: `examples/demo_shop/app/controllers/books_controller.rb`.
 
 ## Overview
 
-- **Declare** associations on your model with `join :name, collection:, local_key:, foreign_key:`.
+- **Declare** associations on your model with `belongs_to :name` and `has :name` (options: `collection:`, `local_key:`, `foreign_key:`; `async_ref:` for belongs_to).
 - **Select** joins in queries with `Relation#joins(*assocs)`; names validated against the model’s registry.
 - **Use** nested include fields for joined collections; `where`/`order` can target joined fields using `$assoc.field`.
 - **Observe** compile‑time summaries via `search_engine.joins.compile` without exposing raw literals.
@@ -28,7 +28,7 @@ flowchart LR
 
 ## DSL
 
-Declare joinable associations on your model using `join`:
+Declare associations on your model using `belongs_to` / `has`:
 
 ```ruby
 class SearchEngine::Book < SearchEngine::Base
@@ -36,15 +36,32 @@ class SearchEngine::Book < SearchEngine::Base
   attribute :id, :integer
   attribute :author_id, :integer
 
-  join :authors, collection: "authors", local_key: :author_id, foreign_key: :id
-  join :orders,  collection: "orders",  local_key: :id,        foreign_key: :book_id
+  # Auto‑resolve keys for a one‑to‑one/one‑to‑many style link
+  belongs_to :author
+
+  # For outgoing has‑style links; default foreign_key would be :book_ids for plural arg
+  has :orders, foreign_key: :book_id
 end
 ```
 
 - `name` (Symbol/String): logical association name.
-- `collection` (Symbol/String): target Typesense collection name.
-- `local_key` (Symbol/String): local attribute used as the join key.
-- `foreign_key` (Symbol/String): foreign key in the target collection.
+- `collection` (Symbol/String): target Typesense collection name (auto‑resolved from `name`).
+- `local_key` (Symbol/String): local attribute used as the join key (auto‑resolved; overrideable).
+- `foreign_key` (Symbol/String): foreign key in the target collection (auto‑resolved; overrideable).
+- `async_ref` (Boolean, belongs_to only): mark the reference asynchronous in schema.
+
+### Auto‑resolution rules
+
+- `belongs_to`:
+  - `collection`: plural of the first argument
+  - `local_key`: `<current_singular>_id`
+  - `foreign_key`: prefer `<current_singular>_ids` on target if declared; else `<current_singular>_id`. If target declares a matching `has` back to current and its name is plural, prefer `_ids`.
+- `has`:
+  - `collection`: plural of the first argument
+  - `local_key`: `<current_singular>_id`
+  - `foreign_key`: `<current_singular>_ids` when the argument is plural; else `<current_singular>_id`
+
+Override defaults with explicit `collection:`, `local_key:`, or `foreign_key:`.
 
 ## Registry and Read APIs
 
@@ -90,6 +107,7 @@ With joins applied, you can reference joined collection fields in `where` and `o
 | `order("$authors.last_name:asc")` | – | `$authors.last_name:asc` |
 
 Notes:
+
 - Base fields continue to work unchanged (e.g., `where(active: true)`).
 - Mixed base and joined predicates interleave as usual; the compiler preserves grouping semantics.
 - Raw `order` strings are accepted as‑is; ensure you supply valid Typesense fragments.
@@ -136,7 +154,7 @@ Backlinks: [← Back to Index](Home) · [Relation](Relation) · [Compiler](Compi
 Misuse scenarios are validated early with actionable errors and suggestions:
 
 - Unknown association on model → `SearchEngine::Errors::InvalidJoin` with guidance and suggestions.
-- Incomplete join config (missing `local_key`/`foreign_key`) → `SearchEngine::Errors::InvalidJoinConfig`.
+- Incomplete association config (missing `local_key`/`foreign_key`) → `SearchEngine::Errors::InvalidJoinConfig`.
 - Using joined fields without calling `.joins(:assoc)` → `SearchEngine::Errors::JoinNotApplied`.
 - Unknown field within the joined collection → `SearchEngine::Errors::UnknownJoinField` (best‑effort; skipped if target model is unavailable).
 - Multi‑hop paths (e.g. `$authors.publisher.name`) → `SearchEngine::Errors::UnsupportedJoinNesting`.
@@ -144,7 +162,7 @@ Misuse scenarios are validated early with actionable errors and suggestions:
 
 ### Troubleshooting
 
-- **Unknown association**: Declare it on the model via `join :name, collection:, local_key:, foreign_key:`.
+- **Unknown association**: Declare it on the model via `belongs_to :name` or `has :name`.
 - **Join not applied**: Chain `.joins(:assoc)` before filtering/sorting/selecting nested fields.
 - **Unknown joined field**: Verify the target collection’s attributes and spelling; suggestions may be provided.
 - **Multi‑hop path**: Only `$assoc.field` is supported. Denormalize deeper paths first.
@@ -222,18 +240,19 @@ A compile‑time event is emitted per relation compile to summarize JOIN usage.
 
 No raw filters or string literal values are included.
 
-### Sample logs
+---
 
-```text
-KV format:
+## Asynchronous references (belongs_to)
+
+`async_ref: true` on `belongs_to` encodes the field‑level reference as `"<collection>.<foreign_key>;async"` in the compiled schema. Typesense will accept the document even when the referenced target document is not yet present, resolving the link once it becomes available.
+
+```ruby
+class SearchEngine::Promotion < SearchEngine::Base
+  collection :promotions
+  attribute :promotion_id, :string
+
+  belongs_to :product, async_ref: true
+  # Example reference: "products.product_id;async" (exact key depends on auto‑resolution/overrides)
+end
 ```
-
-```text
-event=joins.compile collection=SearchEngine::Book joins.assocs=authors,orders joins.count=2 joins.used_in=include:authors|filter:authors|sort:authors joins.include.len=24 joins.filter.len=42 joins.sort.len=16 has_joins=true duration.ms=0.8
-```
-
-JSON format:
-
-```json
-{"event":"joins.compile","collection":"SearchEngine::Book","joins.assocs":"authors,orders","joins.count":2,"joins.used_in":"include:authors|filter:authors|sort:authors","joins.include.len":24,"joins.filter.len":42,"joins.sort.len":16,"has_joins":true,"duration.ms":0.8}
-```
+Use asynchronous references when ingestion order cannot be guaranteed.

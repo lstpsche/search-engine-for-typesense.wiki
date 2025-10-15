@@ -29,14 +29,12 @@ SearchEngine::Book
 
 ## Association DSL & `joins`
 
-- Declare associations on the model: `join :authors, collection: "authors", local_key: :author_id,
-  foreign_key: :id`
+- Declare associations on the model: `belongs_to :author` and `has :books` (override `collection:`, `local_key:`, `foreign_key:` when needed).
 - Select associations on the relation with `joins(:association)`; names are validated against
   the model registry
 - Nested associations: only single‑hop paths are supported (`$assoc.field`); multi‑hop is not
   supported
-- Join keys are explicit (no inference): `local_key` on the base model maps to `foreign_key` in
-  the target collection
+- Keys auto‑resolve by default (see Joins → Auto‑resolution). Override for non‑standard schemas.
 - Supported join usage: selection, filtering, and ordering on joined fields; grouping must target
   base fields only
 

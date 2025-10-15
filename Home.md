@@ -17,6 +17,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Compiler](Compiler)
 - [Field selection](<Field Selection>)
 - [JOINs](Joins)
+- [References & JOINs — Deep dive](References%20Joins%20Deep%20Dive)
 - [Grouping](Grouping)
 - [Faceting](Faceting)
 - [Presets](Presets)

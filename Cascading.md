@@ -1,6 +1,7 @@
 [← Back to Index](Home)
 
-Related: [Schema](Schema), [Indexer](Indexer), [Joins](Joins), [Observability](Observability)
+
+Related: [Schema](Schema), [Indexer](Indexer), [Joins](Joins), [Observability](Observability), [References & JOINs — Deep dive](References%20Joins%20Deep%20Dive)
 
 ### Cascading updates for referenced collections
 
@@ -26,11 +27,21 @@ flowchart TD
 
 #### Reference discovery
 - From Typesense: `GET /collections` → for each `GET /collections/{name}`; inspect each field’s `reference` value.
-- Fallback: compile each registered model schema and use its `reference` annotations generated from `join :assoc, collection:, local_key:, foreign_key:` (stored as `"<collection>.<foreign_key>"`).
+- Fallback: compile each registered model schema and use its `reference` annotations generated from `belongs_to :assoc` (stored as `"<collection>.<foreign_key>"`, or `;async` variant when enabled).
 
 Notes:
 - Only single-hop references are considered. Multi-hop is not supported.
 - Immediate cycles (e.g., A references B and B references A) are skipped to avoid ping-pong reindex.
+
+Manual targeted rebuild (when you opt into bi‑directional joins and still need a refresh):
+
+```ruby
+# Refresh referencers by foreign key (example keys)
+SearchEngine::Indexer.rebuild_partition!(
+  SearchEngine::Book,
+  partition: { author_id: [42] }
+)
+```
 
 #### Partial vs full reindex
 - Partial reindex is attempted only when both conditions hold:

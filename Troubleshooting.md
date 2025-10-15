@@ -7,8 +7,8 @@ Related: [Observability](Observability), [CLI](CLI), [Testing](Testing)
 
 ## Joins
 
-- Missing or invalid join name
-  - Ensure you declared it on the model with `join :name, ...`
+- Missing or invalid association name
+  - Ensure you declared it on the model with `belongs_to :name` or `has :name`
   - See [Joins → DSL](Joins#dsl)
 - Joined fields not appearing in selection
   - Use nested include fields and prefix joined fields with `$assoc.field`

@@ -91,6 +91,9 @@ rails 'search_engine:index:delete_stale[products]'
   - What: full rebuild or partition fan‑out via dispatcher; batches streamed with retries
   - Preconditions: schema exists and alias resolves; sources accessible
   - Expected: summary of batches/partitions processed; retry counts, durations
+  - Tip: model API supports optional dependency preflight
+    - `SearchEngine::Product.indexate(pre: :ensure)` (ensure presence only)
+    - `SearchEngine::Product.indexate(pre: :index)` (ensure + fix drift)
 - `index:delete_stale[products]`
   - What: delete documents not in the current source‑of‑truth snapshot via your
     `stale_filter_by`

@@ -52,6 +52,9 @@ SearchEngine::Indexer.rebuild_partition!(
   - Triggered when partial is not eligible, or raises unexpectedly.
   - Always used when `context: :full`.
 
+#### Partitioned referencers and parallelism
+- When a referencer collection defines partitioning via the index DSL (`partitions`, `partition_fetch`), cascade full reindex will honor `partition_max_parallel` and process partitions concurrently, mirroring full indexation behavior. If `partition_max_parallel <= 1` or there is only one partition, processing remains sequential.
+
 #### Usage
 - Opt-in cascade on instance update:
 ```ruby

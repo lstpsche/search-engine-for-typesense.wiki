@@ -203,6 +203,27 @@ Behavior:
   2. Schema status; if drift → quit early with a message to run full indexation.
   3. Index only the provided partition(s) into the current alias.
 
+#### Preflight dependency indexation (optional)
+
+You can ask the engine to walk direct and transitive `belongs_to` dependencies and ensure they are ready before indexing the current collection:
+
+```ruby
+# Ensure dependencies exist (create/apply+index only when missing)
+SearchEngine::Product.indexate(pre: :ensure)
+
+# Ensure dependencies exist and also fix drift (apply+index when missing or drift)
+SearchEngine::Product.indexate(pre: :index)
+
+# Partial with preflight
+SearchEngine::Product.indexate(partition: shop_id, pre: :ensure)
+```
+
+Notes:
+
+- Preflight walks only `belongs_to` edges recursively, skipping unregistered collections.
+- Cycles are guarded with a visited set; already-visited collections are skipped.
+- Default remains unchanged when `pre:` is omitted.
+
 Output
 
 - Emits concise console lines for each step and per‑partition result, for example:

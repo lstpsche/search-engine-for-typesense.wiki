@@ -30,6 +30,8 @@ class SearchEngine::Book < SearchEngine::Base
   attribute :author_id, :integer
 
   # books.author_id → authors.id
+  # belongs_to defaults are association‑name based:
+  # collection: :authors; local_key: :author_id; foreign_key: :author_id
   belongs_to :author
 end
 ```

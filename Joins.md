@@ -52,11 +52,11 @@ end
 
 ### Auto‑resolution rules
 
-- `belongs_to`:
+- `belongs_to` (association‑name based):
   - `collection`: plural of the first argument
-  - `local_key`: `<current_singular>_id`
-  - `foreign_key`: prefer `<current_singular>_ids` on target if declared; else `<current_singular>_id`. If target declares a matching `has` back to current and its name is plural, prefer `_ids`.
-- `has`:
+  - `local_key`: `singular(name)_ids` when the argument is plural; else `singular(name)_id`
+  - `foreign_key`: `singular(name)_id`
+- `has` (unchanged):
   - `collection`: plural of the first argument
   - `local_key`: `<current_singular>_id`
   - `foreign_key`: `<current_singular>_ids` when the argument is plural; else `<current_singular>_id`

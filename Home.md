@@ -31,6 +31,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Relation](Relation)
 - [Schema](Schema)
 - [Indexer](Indexer)
+  - New stale cleanup DSL (`index { stale ... }`) and model helper (`Model.cleanup`) for OR-ing scoped and attribute-based filters into delete-by-filter workflows.
 - [Multi‑search](Multi-search)
 - [Deletion](Deletion)
 - [Collections Graph](<Collections Graph>)

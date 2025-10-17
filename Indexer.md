@@ -306,6 +306,61 @@ Config:
 - `SearchEngine.config.stale_deletes.timeout_ms = nil`
 - `SearchEngine.config.stale_deletes.estimation_enabled = false`
 
+### Stale cleanup DSL & model helper
+
+Define stale cleanup rules alongside your index DSL. Each `stale` call registers one rule; cleanup runs them with OR semantics and combines them with the classic `stale_filter_by` block when present.
+
+```ruby
+class SearchEngine::Product < SearchEngine::Base
+  collection "products"
+
+  index do
+    stale scope: :archived           # reuse a model scope (must return a Relation)
+    stale :marked_as_stale           # attribute equality => { marked_as_stale: true }
+    stale filter: "status:=archived" # raw Typesense fragment
+    stale({ ends_at: ..Time.zone.now }) # hash converted via Sanitizer
+    stale do |partition: nil|        # custom filter per partition
+      partition ? "shop_id:=#{partition} && archived:=true" : "archived:=true"
+    end
+
+    map do |record|
+      # ...
+    end
+  end
+end
+```
+
+Runtime cleanup is now available directly on the model:
+
+```ruby
+# Deletes documents matching any stale rules (including stale_filter_by)
+SearchEngine::Product.cleanup
+SearchEngine::Product.cleanup(partition: 42)
+SearchEngine::Product.cleanup(into: "products_20251011_120000_001")
+```
+
+`SearchEngine::Base.cleanup` delegates to `SearchEngine::Deletion.delete_by`, emitting the same `search_engine.indexer.delete_stale` instrumentation. When no stale configuration exists, it logs a skip and returns `0`.
+
+Available `stale` inputs:
+
+| Form | Result |
+| --- | --- |
+| `stale scope: :archived` | Invokes a model scope; must return a Relation |
+| `stale :flagged` / `stale attribute: :flagged, value: false` | Attribute equality Hash |
+| `stale({ flag: true, archived: true })` | Sanitized `filter_by` hash |
+| `stale filter: 'status:=archived'` | Raw Typesense filter string |
+| `stale relation` | Uses the relation’s compiled `filter_by` |
+| `stale { |partition:| … }` | Custom block returning String/Hash/Relation |
+
+Notes:
+
+- Multiple rules are OR-ed together and combined with `stale_filter_by` when present.
+- Block arguments receive `partition:`; return a String, Hash, or Relation. `nil`/blank results are ignored.
+- Scope helpers receive the partition as the first positional argument when their arity is ≥ 1, or as `partition:` when they declare a keyword.
+- Attribute Hash inputs default values to `true` when omitted (e.g., `stale :flagged`).
+
+See also: [Deletion](Deletion) for low-level helpers and [Observability](Observability) for emitted events.
+
 ### Dispatcher
 
 Backlinks: [CLI](CLI), [Observability](Observability), [Configuration](Configuration), [Jobs](https://guides.rubyonrails.org/active_job_basics.html)

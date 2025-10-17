@@ -99,5 +99,8 @@ Related: [Observability](Observability), [CLI](CLI), [Testing](Testing)
   - Ensure filter is correct; try `rel.dry_run!` first to preview
   - See [Deletion](Deletion)
 - Empty input error
-  - `delete_by` requires a non‑blank String or a non‑empty Hash
-  - See [Deletion → Model‑level](Deletion#model%E2%80%91level-delete_by)
+  - `delete_by` requires a non-blank String or a non-empty Hash
+  - See [Deletion → Model-level](Deletion#model%E2%80%91level-delete_by)
+- `Model.cleanup` skipped
+  - Ensure you declared `stale` rules or `stale_filter_by`; otherwise cleanup logs a skip and returns `0`
+  - Remember rules are OR-ed; verify at least one resolves to a non-empty filter

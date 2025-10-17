@@ -183,3 +183,58 @@ InvalidField: unknown field :colour for SearchEngine::Product (did you mean :col
 - **Type errors**: Coercions follow attribute types; strings like "true"/"false" only coerce for boolean fields.
 
 Backlinks: [Home](Home), [Relation](Relation), [Compiler](Compiler)
+
+## Join scope shorthand (assoc: :scope)
+
+SearchEngine models support a concise way to apply no‑arg scopes from a joined association in `where`: `where(assoc: :scope)`.
+
+- Requires `.joins(:assoc)` on the relation first.
+- Scopes must be defined on the joined SearchEngine model and return a `SearchEngine::Relation`.
+- All operators inside the scope are supported (equality, ranges, membership, matches, prefix, boolean groups).
+- Nested join references and raw fragments inside the scope are not supported.
+- You may pass an array of scopes: `where(assoc: [:scope1, :scope2])`.
+
+### Example (Author ←→ Book)
+
+```ruby
+module SearchEngine
+  class Book < Base
+    collection 'books'
+
+    # Example scopes on the joined model (no args; return Relation)
+    scope :published, -> { where(published: true) }
+    scope :recent,    -> { where(["published_at >= ?", 1.year.ago]) }
+  end
+
+  class Author < Base
+    collection 'authors'
+
+    # Declare a join to books
+    has :books, collection: 'books'
+  end
+end
+
+# Usage
+# -----
+# Ensure the join is applied on the relation
+SearchEngine::Author
+  .joins(:books)
+  .where(books: :published)                 # applies $books.published:=true
+
+# Combine base joined filters with a scope
+SearchEngine::Author
+  .joins(:books)
+  .where(books: { genre: 'history' })
+  .where(books: :recent)                    # rewrites fields to $books.* inside the scope
+
+# Apply multiple scopes from the same association
+SearchEngine::Author
+  .joins(:books)
+  .where(books: [:published, :recent])
+```
+
+Notes:
+
+- If `.joins(:books)` is missing, an error is raised.
+- Scopes must be no‑arg. If you need parameters, encode them in the scope body or compose additional `where` calls around it.
+- `where.not(books: :published)` follows project rules: equality/membership predicates invert; other operators are not inverted.

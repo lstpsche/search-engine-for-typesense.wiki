@@ -24,7 +24,16 @@ SearchEngine.multi_search_raw(common: { query_by: SearchEngine.config.default_qu
   m.add :products, Product.per(5)
   m.add :brands,   Brand.per(3)
 end
+
+# Clear server-side cache (Typesense `/operations/cache/clear`)
+SearchEngine::Cache.clear
 ```
+
+### Cache management
+
+- `SearchEngine::Cache.clear` issues a `POST /operations/cache/clear` via the client and returns the symbolized Typesense response. Call it after large imports or schema changes when you need fresh cached results immediately.
+- Emits `search_engine.cache.clear` (see [Observability](Observability)) so subscribers/loggers capture cadence and duration; uses the injected client from `SearchEngine.config.client` when present.
+- Reference: [Typesense cluster operations → Clear cache](https://typesense.org/docs/29.0/api/cluster-operations.html#clear-cache).
 
 ### Request flow
 

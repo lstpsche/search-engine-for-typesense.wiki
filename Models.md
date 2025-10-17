@@ -1,6 +1,6 @@
 [← Back to Index](Home)
 
-Related: [Relation](Relation), [Materializers](Materializers)
+Related: [Relation](Relation), [Materializers](Materializers), [Upsert](Upsert)
 
 ## Models and the Collection Registry
 
@@ -40,7 +40,7 @@ Note: `.find` is available on the model class only; it is not delegated to relat
 ### Errors
 
 - Unknown collection: raises `ArgumentError` with a helpful message
-- Duplicate registration: re-registering the same mapping is a no‑op; attempting to map a collection to a different class raises `ArgumentError`
+- Duplicate registration: re-registering the same mapping is a no-op; attempting to map a collection to a different class raises `ArgumentError`
 
 ### Document identity (identify_by)
 

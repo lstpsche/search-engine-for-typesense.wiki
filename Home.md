@@ -1,3 +1,5 @@
+[← Back to Index](Home)
+
 > [!NOTE]
 > This project is not affiliated with [Typesense](https://typesense.org) and is a wrapper for the [`typesense` gem](https://github.com/typesense/typesense-ruby).
 
@@ -24,6 +26,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Curation](Curation)
 - [Materializers](Materializers)
 - [Collections Graph](<Collections Graph>)
+- [Upsert](Upsert)
 
 ## API
 
@@ -32,7 +35,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 - [Schema](Schema)
 - [Indexer](Indexer)
   - New stale cleanup DSL (`index { stale ... }`) and model helper (`Model.cleanup`) for OR-ing scoped and attribute-based filters into delete-by-filter workflows.
-- [Multi‑search](Multi-search)
+- [Multi-search](Multi-search)
 - [Deletion](Deletion)
 - [Collections Graph](<Collections Graph>)
 
@@ -67,6 +70,6 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
 
 - Demo app: `examples/demo_shop` — Quickstart in its README
 - Seeds: `examples/demo_shop/lib/docs/seed_demo.rb`
-- Multi‑search controller: `examples/demo_shop/app/controllers/search_controller.rb`
+- Multi-search controller: `examples/demo_shop/app/controllers/search_controller.rb`
 - JOINs demo: `examples/demo_shop/app/controllers/books_controller.rb`
 - Grouping demo: `examples/demo_shop/app/controllers/groups_controller.rb`

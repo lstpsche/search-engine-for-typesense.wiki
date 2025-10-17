@@ -1,6 +1,6 @@
 [← Back to Index](Home)
 
-Related: [Schema](Schema), [CLI](CLI), [Observability](Observability)
+Related: [Schema](Schema), [CLI](CLI), [Observability](Observability), [Upsert](Upsert)
 
 Stream documents into a physical collection via JSONL bulk import with retries, stable memory, and notifications.
 
@@ -381,6 +381,22 @@ end
 ActiveJob job: `SearchEngine::IndexPartitionJob`.
 
 - **Args:** `collection_class_name` (String), `partition` (JSON-serializable), optional `into` (String), optional `metadata` (Hash).
+
+### When to choose model-level upserts
+
+For light-touch updates or small repair batches, the model helpers described in [Upsert](Upsert)
+are often faster than orchestrating a full Indexer run:
+
+- **Single or sparse fixes** — use `SearchEngine::Model.upsert(record: ...)` to map and stream one
+  document without building custom JSONL buffers.
+- **Small batches** — `SearchEngine::Model.upsert_bulk(records: ...)` streams an enumerable of
+  records through the mapper and client, reusing the same validation path as the Indexer.
+- **Blue/green touch-ups** — the helpers accept `into:` / `partition:` to target a specific
+  physical collection during staged rollout.
+
+Reach for the Indexer when you need full rebuilds, partition orchestration, retry/backoff logic, or
+instrumented batch statistics. Use the upsert helpers when you only need to nudge a handful of
+documents into place.
 
 ## Troubleshooting
 

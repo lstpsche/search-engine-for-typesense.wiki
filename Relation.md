@@ -40,7 +40,7 @@ r_2.empty?     #=> false
 - **limit(n)**, **offset(n)**, **page(n)**, **per(n)**: numeric setters; coerced with validation (see below).
 - **options(opts = {})**: shallow-merge additional options for future adapters.
 - **empty?**: true when state equals the default empty state.
-- **inspect**: concise single-line summary; shows only non-empty keys.
+- **inspect**: AR-style preview that materializes up to 11 hydrated records and renders `#<SearchEngine::Relation [ … ]>`. The 11th slot is rendered as `...` when there are more than 10 records. To restore the previous zero‑I/O concise summary, set `SearchEngine.config.relation_print_materializes = false`.
 
 See [Materializers](Materializers) for execution methods (`to_a`, `each`, `first`, `last`, `take`, `pluck`, `ids`, `count`, `exists?`).
 
@@ -143,7 +143,7 @@ Dedupe behavior: **order last-wins by field**, **select first-wins**.
 
 - **Relation#to_typesense_params**: compile immutable state to a Typesense body params object. Pure and deterministic. Omits URL-level options (cache knobs are handled by the client).
 - **Relation#to_h**: returns the compiled params as a Hash (deterministic order).
-- **Relation#inspect**: concise, stable, and redacted summary `#<SearchEngine::Relation Model=Product filters=2 ast=2 sort="updated_at:desc" select=2 page=2 per=20>`.
+- **Relation#inspect**: AR-style container with hydrated preview, e.g. `#<SearchEngine::Relation [#<SearchEngine::Product ...>, #<SearchEngine::Product ...>, ...]>`. Toggle via `SearchEngine.config.relation_print_materializes`.
 
 ### Defaults merged
 

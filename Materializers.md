@@ -103,6 +103,7 @@ flowchart TD
 - `ids` → convenience for `pluck(:id)`
 - `count` → if loaded, uses memoized `found`; otherwise performs a minimal request
 - `exists?` → if loaded, uses memoized `found`; otherwise performs a minimal request
+- `pages_count` → returns total pages based on memoized totals and the effective per-page size; respects curated counts and falls back to Typesense defaults when neither state nor response metadata provide a value
 
 Concurrency: first load is synchronized across threads; subsequent materializer calls reuse the memo without locking.
 

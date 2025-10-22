@@ -130,6 +130,7 @@ SearchEngine::Product
 
 - `order(updated_at: :desc)` → `sort_by=updated_at:desc`
 - `order(name: :asc, updated_at: :desc)` → `sort_by=name:asc,updated_at:desc`
+- `order(text_match: :desc)` → `sort_by=_text_match:desc`
 - `select(:id, :name)` → `include_fields=id,name`
 - `limit(50)` → `per_page=50` when `page/per` are not set
 - `offset(200)` → `page = (offset / per_page) + 1` when `page/per` are not set

@@ -54,8 +54,8 @@ Values are rendered via `Filters::Sanitizer.quote`:
 - **String**: double-quoted, with minimal escaping for `\` and `"`.
 - **Boolean**: `true`/`false`.
 - **Nil**: `null`.
-- **Numeric**: as-is.
-- **Time/Date/DateTime**: ISO8601 string (quoted). Upstream parsing coerces Date/DateTime to `Time.utc`.
+- **Numeric**: as-is (epoch seconds recommended for `:time` / `:datetime`).
+- **Time/Date/DateTime**: ISO8601 string (quoted). Upstream parsing coerces Date/DateTime to `Time.utc`. When the field type is numeric (`:time`/`:datetime`), prefer passing epoch seconds.
 - **Array**: one-level flatten; each element quoted; wrapped as `[a, b]`.
 
 ## Precedence & parentheses

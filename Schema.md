@@ -27,7 +27,8 @@ Both methods are documented with YARD. Keys are returned as symbols; empty/nil v
 - **:integer** → `int64` (chosen consistently for wider range)
 - **:float / :decimal** → `float`
 - **:boolean** → `bool`
-- **:time / :datetime** → `string` (ISO8601 timestamps)
+- **:time / :datetime** → `int64` (epoch seconds)
+- **:time_string / :datetime_string** → `string` (ISO8601 timestamps)
 - Arrays like `[:string]` → `string[]`
 
 ### Array empty filtering (hidden fields)

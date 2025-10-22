@@ -64,4 +64,4 @@ Backlinks: [Quickstart](Quickstart), [Relation](Relation), [Multi‑search](Mult
 ### Troubleshooting
 
 - **No default model configured**: Set `SearchEngine.config.default_console_model = 'SearchEngine::Product'` or ensure only one model is registered. See section above.
-- **Unknown attribute type**: Allowed types are `string`, `integer`, `float`, `boolean`, `datetime`, `json`. See [Field selection → Guardrails](<Field Selection>#guardrails-errors) and [Troubleshooting](Troubleshooting).
+- **Unknown attribute type**: Allowed types include `string`, `integer`, `float`, `boolean`, `datetime`, `time`, `datetime_string`, `time_string`, `json`. See [Field selection → Guardrails](<Field Selection>#guardrails-errors) and [Troubleshooting](Troubleshooting).

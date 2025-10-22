@@ -283,7 +283,7 @@ Typical filters:
 | --- | --- |
 | Archived flag | `archived:=true` |
 | Partition + archived | `shop_id:=123 && archived:=true` |
-| Date threshold | `updated_at:<"2025-01-01T00:00:00Z"` |
+| Date threshold | `updated_at:<"2025-01-01T00:00:00Z"` or `updated_at:<1704067200` |
 
 ```mermaid
 sequenceDiagram

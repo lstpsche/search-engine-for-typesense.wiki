@@ -143,7 +143,8 @@ See: [Compiler](Compiler) for precedence, quoting rules, and join context.
 ## Edge cases
 
 - **Quoting**: strings are double‑quoted; booleans `true/false`; `nil` → `null`; arrays are one‑level
-  flattened and quoted element‑wise. Times are ISO8601 strings
+  flattened and quoted element‑wise. Time inputs are normalized per field type:
+  numeric `:time/:datetime` fields prefer epoch seconds; `:time_string/:datetime_string` use ISO8601
   ([Compiler](Compiler)).
 - **Booleans vs strings**: boolean fields coerce "true"/"false"; other fields treat strings literally
   (see [Joins](Joins)).

@@ -37,6 +37,7 @@ This portal helps you find core flows in ≤2 clicks. Start with Quickstart, the
   - New stale cleanup DSL (`index { stale ... }`) and model helper (`Model.cleanup`) for OR-ing scoped and attribute-based filters into delete-by-filter workflows.
 - [Multi-search](Multi-search)
 - [Deletion](Deletion)
+- [ActiveRecordSyncable](ActiveRecordSyncable)
 - [Collections Graph](<Collections Graph>)
 
 ## CLI

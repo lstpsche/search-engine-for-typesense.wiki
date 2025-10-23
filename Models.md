@@ -124,6 +124,16 @@ Notes:
 - Declared attributes get `attr_reader`s automatically (e.g., `shop_brand_id`).
 - See also: [Relation](Relation), [Materializers](Materializers)
 
+### Instance association readers (joins)
+
+When you declare `belongs_to` or `has` on a model, an instance method with the same
+name is defined to resolve referenced records:
+
+- `belongs_to :author` → `book.author` returns a single record or `nil`.
+- `has :orders` → `book.orders` returns a chainable `Relation`.
+
+See details and examples in [Joins](Joins#instance-association-readers-ar-like-hop).
+
 ### Inheritance
 
 Attributes declared in a parent class are inherited by subclasses. A subclass may override an attribute by redeclaring it:

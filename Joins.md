@@ -63,6 +63,73 @@ end
 
 Override defaults with explicit `collection:`, `local_key:`, or `foreign_key:`.
 
+## Instance association readers (AR-like hop)
+
+Declaring `belongs_to` or `has` also defines an instance method with the same name that resolves referenced records using the join config.
+
+Example:
+
+```ruby
+module SearchEngine
+  class Promotion < Base
+    collection :promotions
+    attribute :promotion_id, :integer
+    attribute :promotion_label_id, :integer, optional: true
+
+    belongs_to :promotion_label
+    has :calculated_products, foreign_key: :promotion_ids
+  end
+end
+
+module SearchEngine
+  class PromotionLabel < Base
+    collection :promotion_labels
+    attribute :promotion_label_id, :integer
+
+    has :promotions, foreign_key: :promotion_label_id
+    has :calculated_products
+  end
+end
+
+module SearchEngine
+  class CalculatedProduct < Base
+    collection :calculated_products
+    identify_by :typesense_id
+    attribute :product_id, :integer
+    attribute :promotion_ids, [:integer], empty_filtering: true
+    attribute :promotion_label_ids, [:integer], empty_filtering: true
+
+    belongs_to :promotions, async_ref: true
+    belongs_to :promotion_labels, async_ref: true
+  end
+end
+
+promotion = SearchEngine::Promotion.take
+promotion.promotion_label
+# => #<SearchEngine::PromotionLabel ...> or nil
+
+promotion.calculated_products
+# => #<SearchEngine::Relation [...]> (chainable)
+
+promotion.calculated_products.where(available: true)
+# => #<SearchEngine::Relation [...]>
+```
+
+Behavior:
+
+- belongs_to (singular name): returns a single record via `find_by(foreign_key: local_value)`; returns nil when local value is nil.
+- belongs_to (plural or when local value is an Array): returns a `Relation` scoped with `where(foreign_key: local_array)`; empty array yields an empty relation.
+- has (any name): always returns a `Relation` scoped with `where(foreign_key: local_value)`; nil local value yields an empty relation.
+- If the target model declares the `foreign_key` as an array attribute, a scalar local value is wrapped into an Array so that IN‑semantics apply.
+
+Notes:
+
+- Methods are defined at declaration time; resolution uses the per‑class `join_for(:name)` and `SearchEngine.collection_for(cfg[:collection])`.
+- Returned `Relation` is fully chainable (`where`, `order`, `joins`, etc.).
+- Asynchronous belongs_to (`async_ref: true`) works the same; if the referenced target is missing, the singular call returns nil.
+
+Backlinks: [Models](Models) · [Relation](Relation)
+
 ## Registry and Read APIs
 
 - `joins_config` returns a frozen mapping `{ name(Symbol) => JoinConfig(Hash) }`.

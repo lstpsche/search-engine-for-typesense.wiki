@@ -256,6 +256,29 @@ sequenceDiagram
   end
 ```
 
+### Bulk indexing (all collections)
+
+Use Bulk helpers to index or reindex every declared SearchEngine collection discovered under your configured `search_engine_models` directory. The engine ensures models are eagerly loaded, discovers collections, and orchestrates a two‑stage, reference‑aware run (inputs first, then a deduped cascade of referencers).
+
+```ruby
+# Non‑destructive (blue/green when needed via .indexate per model)
+SearchEngine::Bulk.index_all
+
+# Destructive: drop + index per model
+SearchEngine::Bulk.reindex_all!
+
+# Optional client override
+SearchEngine::Bulk.index_all(client: SearchEngine::Client.new)
+```
+
+Notes:
+- index_all uses each model’s `.indexate` (presence/drift checks, apply+retention when needed; otherwise index into current alias).
+- reindex_all! uses each model’s `.reindexate!` (drop active physical, then `.indexate`).
+- Discovery leverages the engine’s dedicated loader and `CollectionResolver.models_map`; ensure your collections live under `app/search_engine` (default) or your configured `SearchEngine.config.search_engine_models` path.
+- Emits `search_engine.bulk.run` with `{ inputs, stage_1, cascade, counts }`. See Observability for payload details.
+
+Backlinks: [Models](Models) · [Schema](Schema) · [Observability](Observability)
+
 ### Stale Deletes
 
 Backlinks: [CLI](CLI), [Observability](Observability), [Troubleshooting](Troubleshooting), [Configuration](Configuration)

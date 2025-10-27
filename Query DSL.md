@@ -182,6 +182,11 @@ InvalidField: unknown field :colour for SearchEngine::Product (did you mean :col
 - **Operators**: Use only supported operators; for template fragments, ensure the number of `?` matches the provided args.
 - **Type errors**: Coercions follow attribute types; strings like "true"/"false" only coerce for boolean fields.
 
+- **Filtering by id**:
+  - When your model declares `identify_by :id`, `id` is treated as an integer in filters, so `where(id: 42)` and `['id = ?', '42']` coerce to 42.
+  - When `identify_by` is anything else (e.g., a composed value), `id` is treated as a string in filters. Use string values: `where(id: '136981-1155')` or `['id = ?', '136981-1155']`.
+  - Reminder: Typesense can only filter on `id`; it is not searchable via `query_by`.
+
 Backlinks: [Home](Home), [Relation](Relation), [Compiler](Compiler)
 
 ## Join scope shorthand (assoc: :scope)

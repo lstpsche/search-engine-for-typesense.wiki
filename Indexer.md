@@ -285,8 +285,10 @@ Backlinks: [CLI](CLI), [Observability](Observability), [Troubleshooting](Trouble
 
 ```ruby
 class SearchEngine::Product < SearchEngine::Base
-  stale_filter_by do |partition: nil|
-    partition ? "shop_id:=#{partition} && archived:=true" : "archived:=true"
+  index do
+    stale_filter_by do |partition: nil|
+      partition ? "shop_id:=#{partition} && archived:=true" : "archived:=true"
+    end
   end
 end
 ```
@@ -324,6 +326,26 @@ Events:
 - `search_engine.stale_deletes.error` — `{ collection, into, partition, error_class, message_truncated }`
 
 Config:
+#### Inspect stale docs via a Relation
+
+You can preview or chain on the stale set using a scope-like class method that returns a Relation:
+
+```ruby
+# Partition-specific stale docs
+SearchEngine::Product.stale(partition: 42)
+
+# Whole-collection stale docs (if your filter ignores partition)
+SearchEngine::Product.stale
+
+# Chainable like AR
+SearchEngine::Product.stale(partition: 42).limit(10).pluck(:id)
+```
+
+Notes:
+
+- `.stale` uses only `stale_filter_by` and returns an empty relation when the filter is not defined or resolves to blank for the given partition.
+- For destructive deletes, prefer `Model.cleanup` or the `index:delete_stale` task.
+
 - `SearchEngine.config.stale_deletes.enabled = true`
 - `SearchEngine.config.stale_deletes.strict_mode = false`
 - `SearchEngine.config.stale_deletes.timeout_ms = nil`
@@ -356,7 +378,7 @@ end
 Runtime cleanup is now available directly on the model:
 
 ```ruby
-# Deletes documents matching any stale rules (including stale_filter_by)
+# Deletes documents matching any stale rules (including nested stale_filter_by)
 SearchEngine::Product.cleanup
 SearchEngine::Product.cleanup(partition: 42)
 SearchEngine::Product.cleanup(into: "products_20251011_120000_001")
@@ -377,7 +399,7 @@ Available `stale` inputs:
 
 Notes:
 
-- Multiple rules are OR-ed together and combined with `stale_filter_by` when present.
+- Multiple rules are OR-ed together and combined with `stale_filter_by` when present (nested preferred; top-level remains supported).
 - Block arguments receive `partition:`; return a String, Hash, or Relation. `nil`/blank results are ignored.
 - Scope helpers receive the partition as the first positional argument when their arity is ≥ 1, or as `partition:` when they declare a keyword.
 - Attribute Hash inputs default values to `true` when omitted (e.g., `stale :flagged`).

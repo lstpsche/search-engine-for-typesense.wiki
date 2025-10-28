@@ -66,7 +66,7 @@ rails 'search_engine:index:rebuild_partition[SearchEngine::Product,42]'
 - `schema:rollback`: Swaps alias to previous retained physical. Exits `2` when none available.
 - `index:rebuild`: If `partitions` DSL exists, enumerates and dispatches per partition; otherwise a single inline run. `DRY_RUN=1` maps only the first batch and prints a preview. Does not perform alias swaps or retention cleanup; use `schema:apply` for blue/green and retention.
 - `index:rebuild_partition`: Rebuilds a single partition; respects `DISPATCH` or config defaults.
-- `index:delete_stale`: Uses `stale_filter_by` to delete by filter. If not defined: warns and exits `0`, or `3` with `STRICT=1`. `DRY_RUN=1` prints preview without deleting.
+- `index:delete_stale`: Uses `stale_filter_by` (nested inside `index` or top-level) to delete by filter. If not defined: warns and exits `0`, or `3` with `STRICT=1`. `DRY_RUN=1` prints preview without deleting.
 - `doctor`: Validates config/ENV presence, connectivity (health), API key validity, alias resolution for registered collections, compiles a dry-run single search and a multi-search without I/O, reports logging mode, and OpenTelemetry status. Prints a human-readable table by default or JSON with `FORMAT=json`. Exits `1` on any failure.
 
 ### Doctor flow

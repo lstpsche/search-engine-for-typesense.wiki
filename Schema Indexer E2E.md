@@ -96,7 +96,7 @@ rails 'search_engine:index:delete_stale[products]'
     - `SearchEngine::Product.indexate(pre: :index)` (ensure + fix drift)
 - `index:delete_stale[products]`
   - What: delete documents not in the current source‑of‑truth snapshot via your
-    `stale_filter_by`
+    `stale_filter_by` (nested inside `index` preferred; top‑level still supported)
   - Preconditions: `stale_filter_by` defined; strict mode or dry‑run configured as needed
   - Expected: summary of candidates and deletions (or preview in dry‑run)
 

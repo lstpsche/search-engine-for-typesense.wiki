@@ -271,6 +271,27 @@ Supported options and constraints:
 - `empty_filtering: true|false` — only for array types (e.g., `[:string]`);
   enables `<name>_empty` hidden field for safe empty‑array filtering.
 
+- `index: true|false` — when `false`, the field is omitted from the compiled
+  Typesense schema. You may still send the field in documents; Typesense stores
+  it on disk and returns it with hits, but it is not indexed in memory. This
+  reduces indexing CPU/memory usage for display‑only fields. Nested subfields
+  under an unindexed base object are also omitted from schema.
+
+Example (display‑only attribute that is not indexed):
+
+```ruby
+class SearchEngine::Article < SearchEngine::Base
+  collection :articles
+
+  attribute :slug, :string
+  attribute :headline, :string
+  attribute :body_html, :string, index: false # stored & returned, but not indexed
+end
+
+# Articles#create/upsert may include :body_html, and hydrated results render it
+# in console output/inspect like any other declared attribute.
+```
+
 See also how these options appear in the compiled schema and diffs in
 [Schema](Schema) (keys: `locale`, `sort`, `optional`, `infix`).
 

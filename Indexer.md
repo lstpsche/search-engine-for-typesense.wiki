@@ -173,7 +173,7 @@ Notes:
 - Hooks are optional; if provided, they must accept exactly one argument (the partition key).
 - When `partition_fetch` is missing, the source adapter is used with the partition passed through; for ActiveRecord sources, provide a `Hash`/`Range` partition or define `partition_fetch`.
 
-### Model indexation (`.indexate`)
+### Model indexation (`.index`)
 
 Backlinks: [Schema](Schema), [CLI](CLI), [Observability](Observability), [Models](Models)
 
@@ -181,11 +181,11 @@ High-level convenience API that orchestrates schema lifecycle and (partitioned) 
 
 ```ruby
 # Full indexation flow (create/apply schema if needed, reindex, retention)
-SearchEngine::Product.indexate
+SearchEngine::Product.index
 
 # Partial indexation by key(s) (requires collection present and schema in-sync)
-SearchEngine::Product.indexate(partition: shop_id)
-SearchEngine::Product.indexate(partition: [shop_id_1, shop_id_2])
+SearchEngine::Product.index(partition: shop_id)
+SearchEngine::Product.index(partition: [shop_id_1, shop_id_2])
 ```
 
 Behavior:
@@ -209,13 +209,13 @@ You can ask the engine to walk direct and transitive `belongs_to` dependencies a
 
 ```ruby
 # Ensure dependencies exist (create/apply+index only when missing)
-SearchEngine::Product.indexate(pre: :ensure)
+SearchEngine::Product.index(pre: :ensure)
 
 # Ensure dependencies exist and also fix drift (apply+index when missing or drift)
-SearchEngine::Product.indexate(pre: :index)
+SearchEngine::Product.index(pre: :index)
 
 # Partial with preflight
-SearchEngine::Product.indexate(partition: shop_id, pre: :ensure)
+SearchEngine::Product.index(partition: shop_id, pre: :ensure)
 ```
 
 Notes:
@@ -261,7 +261,7 @@ sequenceDiagram
 Use Bulk helpers to index or reindex every declared SearchEngine collection discovered under your configured `search_engine_models` directory. The engine ensures models are eagerly loaded, discovers collections, and orchestrates a two‑stage, reference‑aware run (inputs first, then a deduped cascade of referencers).
 
 ```ruby
-# Non‑destructive (blue/green when needed via .indexate per model)
+# Non‑destructive (blue/green when needed via .index per model)
 SearchEngine::Bulk.index_all
 
 # Destructive: drop + index per model
@@ -272,8 +272,8 @@ SearchEngine::Bulk.index_all(client: SearchEngine::Client.new)
 ```
 
 Notes:
-- index_all uses each model’s `.indexate` (presence/drift checks, apply+retention when needed; otherwise index into current alias).
-- reindex_all! uses each model’s `.reindexate!` (drop active physical, then `.indexate`).
+- index_all uses each model's `.index` (presence/drift checks, apply+retention when needed; otherwise index into current alias).
+- reindex_all! uses each model's `.reindex!` (drop active physical, then `.index`).
 - Discovery leverages the engine’s dedicated loader and `CollectionResolver.models_map`; ensure your collections live under `app/search_engine` (default) or your configured `SearchEngine.config.search_engine_models` path.
 - Emits `search_engine.bulk.run` with `{ inputs, stage_1, cascade, counts }`. See Observability for payload details.
 

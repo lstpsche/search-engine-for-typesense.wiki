@@ -30,8 +30,8 @@ Selecting a resolved collection shows:
 
 - Physical collections: lists all matching physical collections for the logical alias
 - Drop collection: drops active physical and alias
-- (Re)Indexate: full reindex (shown when not partitioned)
-- (Re)Indexate full collection / (Re)Indexate partition: partitioned workflows
+- (Re)Index: full reindex (shown when not partitioned)
+- (Re)Index full collection / (Re)Index partition: partitioned workflows
 - Back: returns one level up
 
 Selecting an unresolved physical collection shows:

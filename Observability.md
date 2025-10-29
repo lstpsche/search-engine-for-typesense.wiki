@@ -105,15 +105,20 @@ For URL/cache knobs, see [Configuration](Configuration).
 
 ### Logging
 
-Configure the structured logging subscriber and choose an output mode and sampling rate:
+Default behavior is quiet: no `[se.*]` lines are emitted unless enabled.
+
+Enable the structured LoggingSubscriber and choose an output mode and sampling rate:
 
 ```ruby
 SearchEngine.configure do |c|
-  c.logging = OpenStruct.new(mode: :compact, level: :info, sample: 1.0, logger: Rails.logger)
+  c.logging.mode   = :compact   # Default: nil (OFF). Use :json for structured JSON lines
+  c.logging.level  = :info      # :debug | :info | :warn | :error
+  c.logging.sample = 1.0        # e.g., 0.1 to sample 10%
+  c.logging.logger = Rails.logger
 end
 ```
 
-- **Modes**: `:compact` (default) and `:json`
+- **Modes**: `:compact` or `:json`
 - **Sampling**: `sample` in 0.0..1.0; set `0.0` to disable emission
 - **Redaction**: never logs raw filters or secrets; uses `Instrumentation.redact` and `params_preview`
 - **Correlation ID**: included as a short token per line/object
@@ -130,7 +135,9 @@ Examples:
 
 Backlinks: [Home](Home), [DX](DX), [Client](Client), [Relation](Relation), [Troubleshooting](Troubleshooting), [CLI](CLI), [Testing](Testing), [Observability DX Testing](Observability%20DX%20Testing), [README](https://github.com/lstpsche/search-engine-for-typesense#readme)
 
-### Enable compact logging
+### Legacy compact logging (fallback)
+
+Legacy subscriber (opt-in). The engine no longer enables this by default; to use it instead of the LoggingSubscriber, set `c.observability.enabled = true` or subscribe manually:
 
 One-liner subscriber that logs compact, single-line entries for both events:
 

@@ -15,9 +15,9 @@ This engine centralizes all knobs under `SearchEngine.config`. These values driv
 | `port`             | Integer              | `8108`         | Typesense node port |
 | `protocol`         | String               | `"http"`       | `"http"` or `"https"` |
 | `api_key`          | String, nil          | `nil`          | Required for real requests; redacted in logs |
-| `timeout_ms`       | Integer              | `5000`         | Total request timeout (ms) |
+| `timeout_ms`       | Integer              | `3_600_000`    | Total request timeout (ms) |
 | `open_timeout_ms`  | Integer              | `1000`         | Connect/open timeout (ms) |
-| `retries`          | Hash                 | `{ attempts: 2, backoff: 0.2 }` | Non-negative values |
+| `retries`          | Hash                 | `{ attempts: 2, backoff: 10.0..60.0 }` | Backoff supports Float or Range (seconds) |
 | `logger`           | Logger-like          | Rails logger or stdout | Must respond to `#info/#warn/#error` |
 | `default_query_by` | String, nil          | `nil`          | Comma-separated fields for `query_by` default |
 | `default_infix`    | String               | `"fallback"`   | Typesense infix option |
@@ -49,9 +49,9 @@ SearchEngine.configure do |c|
   c.port             = ENV.fetch("TYPESENSE_PORT", 8108).to_i
   c.protocol         = ENV.fetch("TYPESENSE_PROTOCOL", "http")
   c.api_key          = ENV.fetch("TYPESENSE_API_KEY")
-  c.timeout_ms       = 5_000
+  c.timeout_ms       = 3_600_000
   c.open_timeout_ms  = 1_000
-  c.retries          = { attempts: 2, backoff: 0.2 }
+  c.retries          = { attempts: 2, backoff: 10.0..60.0 }
   c.default_query_by = "name, description"
   c.default_infix    = "fallback"
   c.use_cache        = true
@@ -71,9 +71,22 @@ end
 
 ## Timeouts & retries
 
-- `timeout_ms`: total request timeout (ms)
-- `open_timeout_ms`: connect/open timeout (ms)
-- `retries`: `{ attempts: Integer, backoff: Float }` with non-negative values
+- `timeout_ms`: total request timeout (ms). Default is 60 minutes (3_600_000 ms) and maps to `Typesense::Client`'s `connection_timeout_seconds`.
+- `open_timeout_ms`: connect/open timeout (ms).
+- `retries`: `{ attempts: Integer, backoff: Float or Range<Float> }` where backoff is in seconds.
+  - When `backoff` is a Range (e.g., `10.0..60.0`), the client samples a single value at build time to introduce jitter between retries.
+
+Example overrides:
+
+```ruby
+SearchEngine.configure do |c|
+  # Keep long writes from aborting prematurely
+  c.timeout_ms = 3_600_000
+
+  # Introduce jitter to avoid thundering herd on retries
+  c.retries = { attempts: 3, backoff: 10.0..60.0 }
+end
+```
 
 ## Logger
 

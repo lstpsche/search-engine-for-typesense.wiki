@@ -102,5 +102,5 @@ Related: [Observability](Observability), [CLI](CLI), [Testing](Testing)
   - `delete_by` requires a non-blank String or a non-empty Hash
   - See [Deletion → Model-level](Deletion#model%E2%80%91level-delete_by)
 - `Model.cleanup` skipped
-  - Ensure you declared `stale` rules or `stale_filter_by` (nested inside `index` or top-level); otherwise cleanup logs a skip and returns `0`
-  - Remember rules are OR-ed; verify at least one resolves to a non-empty filter
+  - Ensure you declared `stale` rules inside `index`; otherwise cleanup logs a skip and returns `0`
+  - Remember rules are OR‑ed; verify at least one resolves to a non‑empty filter for the given partition

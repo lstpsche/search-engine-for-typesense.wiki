@@ -112,7 +112,7 @@ default is used.
 Prefer [Indexer → Stale Deletes](Indexer#stale-deletes) when you routinely
 delete by a known filter. It offers:
 
-- Centralized `stale_filter_by` on the model (preferred nested inside `index`)
+- Centralized `stale` rules on the model (declared inside `index`)
 - Strict‑mode guardrails to block suspicious catch‑alls
 - Optional estimation and events for observability
 

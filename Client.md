@@ -29,6 +29,17 @@ end
 SearchEngine::Cache.clear
 ```
 
+> Note: The default Typesense client connection timeout is 60 minutes, to avoid aborting long-running writes. You can override it, and you can introduce retry jitter by using a Range for `retries[:backoff]`. See [Configuration](Configuration#timeouts--retries).
+
+Example override:
+
+```ruby
+SearchEngine.configure do |c|
+  c.timeout_ms = 3_600_000
+  c.retries = { attempts: 3, backoff: 10.0..60.0 }
+end
+```
+
 ### Cache management
 
 - `SearchEngine::Cache.clear` issues a `POST /operations/cache/clear` via the client and returns the symbolized Typesense response. Call it after large imports or schema changes when you need fresh cached results immediately.

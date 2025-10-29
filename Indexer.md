@@ -286,8 +286,13 @@ Backlinks: [CLI](CLI), [Observability](Observability), [Troubleshooting](Trouble
 ```ruby
 class SearchEngine::Product < SearchEngine::Base
   index do
-    stale_filter_by do |partition: nil|
-      partition ? "shop_id:=#{partition} && archived:=true" : "archived:=true"
+    # Register one or more stale rules; they will be OR‑merged
+    stale scope: :archived           # scope must return a Relation
+    stale :archived                  # attribute equality => { archived: true }
+    stale filter: "status:=archived" # raw Typesense fragment
+    stale({ ends_at: ..Time.zone.now })
+    stale do |partition: nil|        # custom per‑partition rule
+      partition ? { shop_id: partition, archived: true } : "archived:=true"
     end
   end
 end
@@ -297,8 +302,8 @@ end
 SearchEngine::Indexer.delete_stale!(SearchEngine::Product, partition: nil)
 ```
 
-- Produces a `filter_by` string from your block and issues a `DELETE /collections/:collection/documents` with `filter_by`.
-- If the block returns `nil` or an empty String, deletion is skipped.
+- Compiles all declared `stale` rules into an OR‑merged `filter_by` string and issues `DELETE /collections/:collection/documents` with `filter_by`.
+- If no rules are defined or all resolve to blank for the given partition, deletion is skipped.
 - Strict-mode guardrails block suspicious catch-alls; enable via `SearchEngine.config.stale_deletes.strict_mode = true`.
 - Dry-run preview: `SearchEngine::Indexer.delete_stale!(SearchEngine::Product, partition: shop_id, dry_run: true)` returns a summary without deleting.
 
@@ -331,10 +336,10 @@ Config:
 You can preview or chain on the stale set using a scope-like class method that returns a Relation:
 
 ```ruby
-# Partition-specific stale docs
+# Partition-specific stale docs compiled from `stale` rules
 SearchEngine::Product.stale(partition: 42)
 
-# Whole-collection stale docs (if your filter ignores partition)
+# Whole-collection stale docs (if none of the rules depend on partition)
 SearchEngine::Product.stale
 
 # Chainable like AR
@@ -343,7 +348,7 @@ SearchEngine::Product.stale(partition: 42).limit(10).pluck(:id)
 
 Notes:
 
-- `.stale` uses only `stale_filter_by` and returns an empty relation when the filter is not defined or resolves to blank for the given partition.
+- `.stale` compiles only `stale` rules and returns an empty relation when no rules produce a filter for the given partition.
 - For destructive deletes, prefer `Model.cleanup` or the `index:delete_stale` task.
 
 - `SearchEngine.config.stale_deletes.enabled = true`
@@ -353,7 +358,7 @@ Notes:
 
 ### Stale cleanup DSL & model helper
 
-Define stale cleanup rules alongside your index DSL. Each `stale` call registers one rule; cleanup runs them with OR semantics and combines them with the classic `stale_filter_by` block when present.
+Define stale cleanup rules alongside your index DSL. Each `stale` call registers one rule; cleanup runs them with OR semantics.
 
 ```ruby
 class SearchEngine::Product < SearchEngine::Base
@@ -378,7 +383,7 @@ end
 Runtime cleanup is now available directly on the model:
 
 ```ruby
-# Deletes documents matching any stale rules (including nested stale_filter_by)
+# Deletes documents matching any declared stale rules
 SearchEngine::Product.cleanup
 SearchEngine::Product.cleanup(partition: 42)
 SearchEngine::Product.cleanup(into: "products_20251011_120000_001")
@@ -397,9 +402,9 @@ Available `stale` inputs:
 | `stale relation` | Uses the relation’s compiled `filter_by` |
 | `stale { |partition:| … }` | Custom block returning String/Hash/Relation |
 
-Notes:
+- Notes:
 
-- Multiple rules are OR-ed together and combined with `stale_filter_by` when present (nested preferred; top-level remains supported).
+- Multiple rules are OR‑ed together.
 - Block arguments receive `partition:`; return a String, Hash, or Relation. `nil`/blank results are ignored.
 - Scope helpers receive the partition as the first positional argument when their arity is ≥ 1, or as `partition:` when they declare a keyword.
 - Attribute Hash inputs default values to `true` when omitted (e.g., `stale :flagged`).

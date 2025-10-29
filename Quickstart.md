@@ -61,13 +61,13 @@ You can let the model orchestrate schema and indexing:
 
 ```ruby
 # Create collection + apply schema if needed, reindex, retention cleanup
-SearchEngine::Product.index
+SearchEngine::Product.index_collection
 
 # Index a specific partition (collection must exist and be in-sync)
-SearchEngine::Product.index(partition: shop_id)
+SearchEngine::Product.index_collection(partition: shop_id)
 ```
 
-See [Indexer](Indexer#model-indexation-index) for details.
+See [Indexer](Indexer#model-indexation-index_collection) for details.
 
 ### Rebuild a partition directly (optional)
 

@@ -10,13 +10,14 @@ Stream documents into a physical collection via JSONL bulk import with retries, 
 ### API
 
 ```ruby
-SearchEngine::Indexer.import!(SearchEngine::Book, into: "books_20251001_010203_001", enum: enumerable_batches, batch_size: 2000)
+SearchEngine::Indexer.import!(SearchEngine::Book, into: "books_20251001_010203_001", enum: enumerable_batches, batch_size: 2000, max_parallel: 4)
 ```
 
 - **into**: physical collection name
 - **enum**: enumerable yielding batches (Arrays of Hash documents)
 - **batch_size**: soft guard for JSONL production; batches are not re-sliced unless handling 413
 - **action**: defaults to `:upsert`
+- **max_parallel**: maximum number of parallel threads for batch processing (default: 1, sequential). Set via mapper DSL with `max_parallel` or override at runtime. See [Parallel batch processing](#parallel-batch-processing) for details.
 
 ### Data flow
 
@@ -40,10 +41,101 @@ flowchart TD
 - Non-transient errors (401/403/404/400/422) are not retried
 - 413 Payload Too Large splits the batch recursively until it fits
 
+### Parallel batch processing
+
+For large collections, you can speed up indexing by processing multiple batches simultaneously using parallel threads. This is especially useful when network latency is a bottleneck.
+
+#### Configuration
+
+Enable parallel processing in your mapper DSL:
+
+```ruby
+class SearchEngine::Book < SearchEngine::Base
+  collection "books"
+
+  index do
+    source :active_record, model: ::Book, batch_size: 2000
+    max_parallel 4  # Process up to 4 batches concurrently
+
+    map do |r|
+      { title: r.title, author_id: r.author_id }
+    end
+  end
+end
+```
+
+The `max_parallel` setting controls how many batches are processed simultaneously. Each thread gets its own Typesense client instance and buffer to avoid conflicts.
+
+#### Usage examples
+
+**Basic usage:**
+
+```ruby
+# Parallel processing is automatically enabled when max_parallel > 1 is set in the mapper DSL
+SearchEngine::Book.rebuild_partition!(partition: publisher_id)
+```
+
+**Manual control:**
+
+```ruby
+# Override the DSL setting at runtime
+docs_enum = build_docs_enum(rows_enum, mapper)
+SearchEngine::Indexer.import!(
+  SearchEngine::Book,
+  into: "books_20251001_010203_001",
+  enum: docs_enum,
+  max_parallel: 8  # Use 8 threads instead of the DSL default
+)
+```
+
+**When to use:**
+
+- Large collections with thousands of batches
+- Network latency is the main bottleneck (not CPU or memory)
+- Your Typesense server can handle concurrent requests
+- You have sufficient memory for multiple buffers
+
+**When to avoid:**
+
+- Small collections (< 100 batches)
+- CPU-bound workloads (parallel processing adds overhead)
+- Very memory-constrained environments
+- When debugging (sequential processing has clearer error messages)
+
+#### How it works
+
+Parallel batch processing uses a producer-consumer pattern with a thread pool:
+
+1. **Producer thread**: Fetches batches from your source (ActiveRecord, SQL, etc.) and adds them to a queue
+2. **Worker threads**: Multiple threads pull batches from the queue and process them concurrently
+3. **Thread safety**: Each worker gets its own Typesense client and buffer to avoid conflicts
+4. **Statistics**: All counters are synchronized using a mutex to ensure accurate reporting
+
+```mermaid
+flowchart LR
+  S[Source] --> P[Producer Thread]
+  P --> Q[Batch Queue]
+  Q --> W1[Worker 1]
+  Q --> W2[Worker 2]
+  Q --> W3[Worker 3]
+  Q --> W4[Worker 4]
+  W1 --> TS[Typesense]
+  W2 --> TS
+  W3 --> TS
+  W4 --> TS
+```
+
+The queue has a capacity of `max_parallel * 2` to keep workers busy while the producer fetches more batches. Progress is logged every 10 batches when `log_batches` is enabled.
+
+**Error handling:**
+
+When a batch fails, the error is caught and recorded with full statistics (document count, failure details) just like in sequential processing. Failed batches are properly counted in the summary's `docs_total`, `failed_total`, and `batches` array to ensure accurate reporting.
+
 ### Memory notes
 
-- Operates strictly batch-by-batch, reusing a single buffer
+- Operates strictly batch-by-batch, reusing a single buffer per thread
 - No accumulation of all records in memory; per-batch array may be materialized to support 413 splitting
+- Parallel processing: each worker thread maintains its own buffer and client instance (memory usage scales with `max_parallel`)
 
 ### Instrumentation
 

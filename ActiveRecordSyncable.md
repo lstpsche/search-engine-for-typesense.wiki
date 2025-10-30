@@ -13,7 +13,7 @@ Keep a Typesense collection in sync with your ActiveRecord model. When enabled, 
 ```ruby
 class Product < ApplicationRecord
   include SearchEngine::ActiveRecordSyncable
-  # Defaults: on: %i[create update destroy], collection: :products
+  # Defaults: on: %i[create update destroy], collection: :books
   search_engine_syncable
 end
 ```
@@ -29,7 +29,7 @@ end
 
 ### Defaults and validation
 
-- **collection**: inferred from model name (`tableize`, e.g., `Product` → "products").
+- **collection**: inferred from model name (`tableize`, e.g., `Product` → "books").
   - Upserts require a `SearchEngine::<Model>` mapping for that logical collection.
   - If the mapping is missing at boot, a warning is logged and the concern will attempt lazy resolution later. When still unavailable at upsert time, it logs and skips upsert (no exception).
 - **on**: defaults to `[:create, :update, :destroy]`.
@@ -71,15 +71,15 @@ sequenceDiagram
   - Returns `nil` when the model mapping is unavailable or the document is missing.
 
 ```ruby
-doc = Product.first.search_engine_record
-# => #<SearchEngine::Product ...> or nil
+doc = Book.first.search_engine_record
+# => #<SearchEngine::Book ...> or nil
 ```
 
 - `record.sync_search_engine_record` → map and upsert this ActiveRecord instance to the collection.
   - Returns `1` when upserted, `0` on error; failures are logged.
 
 ```ruby
-Product.first.sync_search_engine_record
+Book.first.sync_search_engine_record
 # => 1
 ```
 

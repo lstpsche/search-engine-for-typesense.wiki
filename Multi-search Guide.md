@@ -16,10 +16,10 @@ Required verbatim example:
 
 ```ruby
 res = SearchEngine.multi_search(common: { query_by: SearchEngine.config.default_query_by }) do |m|
-  m.add :products, SearchEngine::Product.where(category_id: 5).per(5)
-  m.add :brands,   SearchEngine::Brand.where("name:~rud").per(3)
+  m.add :books, SearchEngine::Book.where(category_id: 5).per(5)
+  m.add :brands,   SearchEngine::Publisher.where("name:~rud").per(3)
 end
-res[:products].to_a
+res[:books].to_a
 ```
 
 Minimal variations:
@@ -27,15 +27,15 @@ Minimal variations:
 - Override pagination per search while inheriting `common:`:
   ```ruby
   res = SearchEngine.multi_search(common: { q: "milk", per_page: 50, query_by: SearchEngine.config.default_query_by }) do |m|
-    m.add :products, SearchEngine::Product.all.per(10) # per_page=10 overrides common 50
-    m.add :brands,   SearchEngine::Brand.all            # inherits per_page=50
+    m.add :books, SearchEngine::Book.all.per(10) # per_page=10 overrides common 50
+    m.add :brands,   SearchEngine::Publisher.all            # inherits per_page=50
   end
   ```
 - Add field selection per search:
   ```ruby
   res = SearchEngine.multi_search(common: { q: "*", query_by: SearchEngine.config.default_query_by }) do |m|
-    m.add :products, SearchEngine::Product.select(:id, :name).per(6)
-    m.add :brands,   SearchEngine::Brand.select(:id).per(3)
+    m.add :books, SearchEngine::Book.select(:id, :name).per(6)
+    m.add :brands,   SearchEngine::Publisher.select(:id).per(3)
   end
   ```
 
@@ -55,8 +55,8 @@ Example (per‑search `query_by` and `filters` override `common:`):
 
 ```ruby
 res = SearchEngine.multi_search(common: { q: params[:q].presence || "*", query_by: SearchEngine.config.default_query_by }) do |m|
-  m.add :products, SearchEngine::Product.where(active: true).options(query_by: "name,description").per(6)
-  m.add :brands,   SearchEngine::Brand.where(["name PREFIX ?", params[:q].to_s.first(12)]).per(3)
+  m.add :books, SearchEngine::Book.where(active: true).options(query_by: "name,description").per(6)
+  m.add :brands,   SearchEngine::Publisher.where(["name PREFIX ?", params[:q].to_s.first(12)]).per(3)
 end
 ```
 
@@ -68,21 +68,21 @@ Guardrails:
 
 `SearchEngine.multi_search` returns `SearchEngine::Multi::ResultSet` (hash‑like). If you prefer a dedicated wrapper, use `SearchEngine.multi_search_result` which returns `SearchEngine::MultiResult`.
 
-- Hash‑like access: `res[:products]` (matches the labels you added)
+- Hash‑like access: `res[:books]` (matches the labels you added)
 - Each entry is a `SearchEngine::Result` with `#to_a`, `#found`, `#empty?`, `#raw`, etc.
 - Order is preserved; labels are case‑insensitive symbols internally.
 
-From the snippet above, `res[:products].to_a` returns hydrated hits for the `:products` entry.
+From the snippet above, `res[:books].to_a` returns hydrated hits for the `:books` entry.
 
 Example with `MultiResult` directly:
 
 ```ruby
 mr = SearchEngine.multi_search_result(common: { q: params[:q].presence || "*", query_by: SearchEngine.config.default_query_by }) do |m|
-  m.add :products, SearchEngine::Product.per(6)
-  m.add :brands,   SearchEngine::Brand.per(3)
+  m.add :books, SearchEngine::Book.per(6)
+  m.add :brands,   SearchEngine::Publisher.per(3)
 end
 
-products = mr[:products]
+products = mr[:books]
 brands   = mr[:brands]
 
 count = products&.found.to_i
@@ -113,11 +113,11 @@ class HomeController < ApplicationController
 
     common = { q: q.presence || "*", query_by: SearchEngine.config.default_query_by }
 
-    products_rel = SearchEngine::Product.where(active: true).per(6)
-    brands_rel   = SearchEngine::Brand.where(["name PREFIX ?", q.first(24)]).per(3)
+    books_rel = SearchEngine::Book.where(active: true).per(6)
+    brands_rel   = SearchEngine::Publisher.where(["name PREFIX ?", q.first(24)]).per(3)
 
     @results = SearchEngine.multi_search_result(common: common) do |m|
-      m.add :products, products_rel
+      m.add :books, books_rel
       m.add :brands,   brands_rel
     end
 
@@ -150,7 +150,7 @@ flowchart LR
 Prefer network‑safe introspection for demos and debugging:
 
 ```ruby
-rel = SearchEngine::Product.where(category_id: 5).per(5)
+rel = SearchEngine::Book.where(category_id: 5).per(5)
 rel.dry_run!   # => { url:, body:, url_opts: } with redaction
 rel.to_curl    # one‑liner with redacted API key
 puts rel.explain # multi‑line overview (no network I/O)

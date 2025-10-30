@@ -43,16 +43,16 @@ sequenceDiagram
 
 ```ruby
 client = SearchEngine::Client.new
-result = client.search(collection: "products", params: { q: "milk", query_by: "name" })
+result = client.search(collection: "books", params: { q: "milk", query_by: "name" })
 result.found  # => 10
 result.out_of # => 1000
 
 result.each do |obj|
-  # obj is SearchEngine::Product if the collection is registered,
+  # obj is SearchEngine::Book if the collection is registered,
   # otherwise an OpenStruct with the document keys.
 end
 
-result.to_a # => [#<SearchEngine::Product ...>, ...]
+result.to_a # => [#<SearchEngine::Book ...>, ...]
 ```
 
 Tip: When using Typesense `include_fields`, only included fields will be hydrated on each object.
@@ -66,7 +66,7 @@ Tip: When using Typesense `include_fields`, only included fields will be hydrate
 Example:
 
 ```ruby
-SearchEngine::Product.select(:id).pluck(:name)
+SearchEngine::Book.select(:id).pluck(:name)
 # raises InvalidSelection: field :name not in effective selection. Use `reselect(:id,:name)`.
 ```
 
@@ -119,7 +119,7 @@ The response’s `found` is returned and no full `Result` is memoized.
 ## Examples
 
 ```ruby
-rel = SearchEngine::Product.where(active: true).limit(10)
+rel = SearchEngine::Book.where(active: true).limit(10)
 rel.to_a         # triggers fetch and memoizes
 rel.count        # uses memoized found
 rel.ids          # plucks id from cached hits

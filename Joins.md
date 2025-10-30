@@ -34,7 +34,7 @@ Declare associations on your model using `belongs_to` / `belongs_to_many` / `has
 class SearchEngine::Book < SearchEngine::Base
   collection "books"
   attribute :id, :integer
-  attribute :author_id, :integer
+  attribute :author_id, :string  # Reference fields must be :string or [:string]
 
   # Auto‑resolve keys for a one‑to‑one/one‑to‑many style link
   belongs_to :author
@@ -49,6 +49,25 @@ end
 - `local_key` (Symbol/String): local attribute used as the join key (auto‑resolved; overrideable).
 - `foreign_key` (Symbol/String): foreign key in the target collection (auto‑resolved; overrideable).
 - `async_ref` (Boolean, belongs_to / belongs_to_many only): mark the reference asynchronous in schema.
+
+### Declaring references
+
+When declaring a `belongs_to` or `belongs_to_many` association, the `local_key` attribute must be declared with type `:string` or `[:string]` in your model. Typesense requires reference fields to be strings, and the schema compiler validates this during compilation.
+
+```ruby
+class SearchEngine::Order < SearchEngine::Base
+  collection :orders
+
+  # Reference fields must be :string or [:string]
+  attribute :customer_id, :string
+  attribute :product_ids, [:string]  # Array of references
+
+  belongs_to :customer, local_key: :customer_id
+  belongs_to_many :products, local_key: :product_ids
+end
+```
+
+If you declare a reference field with a different type (e.g., `:integer`), schema compilation will raise an error with guidance to update the attribute declaration.
 
 ### Auto‑resolution rules
 
@@ -75,47 +94,47 @@ Example:
 
 ```ruby
 module SearchEngine
-  class Promotion < Base
-    collection :promotions
-    attribute :promotion_id, :integer
-    attribute :promotion_label_id, :integer, optional: true
+  class Author < Base
+    collection :authors
+    attribute :author_id, :integer
+    attribute :category_id, :integer, optional: true
 
-    belongs_to :promotion_label
-    has_many :calculated_products, foreign_key: :promotion_ids
+    belongs_to :category
+    has_many :reviews, foreign_key: :author_ids
   end
 end
 
 module SearchEngine
-  class PromotionLabel < Base
-    collection :promotion_labels
-    attribute :promotion_label_id, :integer
+  class Category < Base
+    collection :categories
+    attribute :category_id, :integer
 
-    has_many :promotions, foreign_key: :promotion_label_id
-    has_many :calculated_products
+    has_many :authors, foreign_key: :category_id
+    has_many :reviews
   end
 end
 
 module SearchEngine
-  class CalculatedProduct < Base
-    collection :calculated_products
-    identify_by :typesense_id
-    attribute :product_id, :integer
-    attribute :promotion_ids, [:integer], empty_filtering: true
-    attribute :promotion_label_ids, [:integer], empty_filtering: true
+  class Review < Base
+    collection :reviews
+    identify_by :review_id
+    attribute :book_id, :string  # Reference fields must be :string
+    attribute :author_ids, [:string], empty_filtering: true  # Array references must be [:string]
+    attribute :category_ids, [:string], empty_filtering: true
 
-    belongs_to :promotions, async_ref: true
-    belongs_to :promotion_labels, async_ref: true
+    belongs_to :authors, async_ref: true
+    belongs_to :categories, async_ref: true
   end
 end
 
-promotion = SearchEngine::Promotion.take
-promotion.promotion_label
-# => #<SearchEngine::PromotionLabel ...> or nil
+author = SearchEngine::Author.take
+author.category
+# => #<SearchEngine::Category ...> or nil
 
-promotion.calculated_products
+author.reviews
 # => #<SearchEngine::Relation [...]]> (chainable)
 
-promotion.calculated_products.where(available: true)
+author.reviews.where(published: true)
 # => #<SearchEngine::Relation [...]]>
 ```
 
@@ -431,12 +450,12 @@ No raw filters or string literal values are included.
 `async_ref: true` on `belongs_to` encodes the field‑level reference as `"<collection>.<foreign_key>;async"` in the compiled schema. Typesense will accept the document even when the referenced target document is not yet present, resolving the link once it becomes available.
 
 ```ruby
-class SearchEngine::Promotion < SearchEngine::Base
-  collection :promotions
-  attribute :promotion_id, :string
+class SearchEngine::Review < SearchEngine::Base
+  collection :reviews
+  attribute :review_id, :string
 
-  belongs_to :product, async_ref: true
-  # Example reference: "products.product_id;async" (exact key depends on auto‑resolution/overrides)
+  belongs_to :book, async_ref: true
+  # Example reference: "books.book_id;async" (exact key depends on auto‑resolution/overrides)
 end
 ```
 Use asynchronous references when ingestion order cannot be guaranteed.

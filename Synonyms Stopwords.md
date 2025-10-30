@@ -59,7 +59,7 @@ Flags:
 Enable or disable per-query, chainably and immutably:
 
 ```ruby
-SearchEngine::Product.search('red color').use_synonyms(true).use_stopwords(false)
+SearchEngine::Book.search('ruby guide').use_synonyms(true).use_stopwords(false)
 ```
 
 - `use_synonyms(value)` and `use_stopwords(value)` accept `true`, `false`, or `nil` (to clear override).

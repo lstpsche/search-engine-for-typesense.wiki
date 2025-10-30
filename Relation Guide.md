@@ -38,7 +38,7 @@ matter; the compiler emits a deterministic param set.
 Verbatim example (chaining):
 
 ```ruby
-SearchEngine::Product.where(price: 100..200).order(updated_at: :desc).page(2).per(20)
+SearchEngine::Book.where(price: 100..200).order(updated_at: :desc).page(2).per(20)
 ```
 
 What it shows:
@@ -51,7 +51,7 @@ Range note: Ruby `Range` (e.g., `100..200`) is not a first‑class numeric range
 `filter_by`. Prefer two comparators:
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .where(["price >= ?", 100])
   .where(["price <= ?", 200])
 ```
@@ -64,9 +64,9 @@ Group by a single field and optionally control per‑group hit count and whether
 values form their own group:
 
 ```ruby
-rel = SearchEngine::Product.group_by(:brand_id, limit: 1, missing_values: true)
+rel = SearchEngine::Book.group_by(:author_id, limit: 1, missing_values: true)
 rel.to_typesense_params
-# => { q: "*", query_by: "name, description", group_by: "brand_id", group_limit: 1,
+# => { q: "*", query_by: "title, description", group_by: "author_id", group_limit: 1,
 #      group_missing_values: true }
 ```
 
@@ -102,7 +102,7 @@ Keep deeper usage to those pages; this guide focuses on composition basics.
 Zero‑I/O helpers:
 
 ```ruby
-rel = SearchEngine::Product.where(active: true).order(updated_at: :desc).page(2).per(20)
+rel = SearchEngine::Book.where(published: true).order(updated_at: :desc).page(2).per(20)
 rel.to_params_json           # redacted request body as JSON
 rel.to_curl                  # single‑line, redacted curl
 rel.dry_run!                 # { url:, body:, url_opts: } — no network I/O

@@ -55,7 +55,7 @@ Example (compact):
 Example (JSON):
 
 ```json
-{"event":"search_engine.search","cid":"2a1f","collection":"products","status":200,"duration_ms":32.1}
+{"event":"search_engine.search","cid":"2a1f","collection":"books","status":200,"duration_ms":32.1}
 ```
 
 See [Observability](Observability#enable-compact-logging) for subscriber APIs and options.
@@ -82,7 +82,7 @@ DX helpers live on `Relation` and are network‑safe by default when you use dry
 Example (safe introspection):
 
 ```ruby
-rel = SearchEngine::Product.where(active: true).per(5)
+rel = SearchEngine::Book.where(active: true).per(5)
 
 puts rel.to_params_json(pretty: true)
 # => "{\n  \"filter_by\": \"active:=***\", ... }"
@@ -148,11 +148,11 @@ Assertions:
 
 ```ruby
 # RSpec
-expect { rel.to_a }.to emit_event("search_engine.search").with(hash_including(collection: "products"))
+expect { rel.to_a }.to emit_event("search_engine.search").with(hash_including(collection: "books"))
 
 # Minitest
 include SearchEngine::Test::MinitestAssertions
-assert_emits("search_engine.search", payload: ->(p) { p[:collection] == "products" }) { rel.to_a }
+assert_emits("search_engine.search", payload: ->(p) { p[:collection] == "books" }) { rel.to_a }
 ```
 
 See [Testing](Testing) for the full API.

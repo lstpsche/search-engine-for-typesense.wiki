@@ -3,8 +3,8 @@ This page explains the composable tuning API for fine‑grained ranking and typo
 ## DSL usage
 
 ```ruby
-rel = SearchEngine::Product
-  .ranking(num_typos: 1, drop_tokens_threshold: 0.2, prioritize_exact_match: true, query_by_weights: { name: 3, description: 1 })
+rel = SearchEngine::Book
+  .ranking(num_typos: 1, drop_tokens_threshold: 0.2, prioritize_exact_match: true, query_by_weights: { title: 3, description: 1 })
   .prefix(:disabled) # or :fallback/:always depending on research
 ```
 
@@ -12,12 +12,12 @@ Additional variations:
 
 ```ruby
 # Prefix only
-SearchEngine::Product.prefix(:fallback)
+SearchEngine::Book.prefix(:fallback)
 
 # Weights aligned to a three‑field query_by
-# With config.default_query_by = "name, description, brand"
-SearchEngine::Product
-  .ranking(query_by_weights: { name: 3, description: 1 })
+# With config.default_query_by = "title, description, author"
+SearchEngine::Book
+  .ranking(query_by_weights: { title: 3, description: 1 })
 ```
 
 ## Compiler mapping

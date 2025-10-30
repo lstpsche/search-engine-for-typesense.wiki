@@ -173,7 +173,7 @@ Validation happens primarily in the Parser, with light shape checks in the Compi
 Allowed example message:
 
 ```text
-InvalidField: unknown field :colour for SearchEngine::Product (did you mean :color?)
+InvalidField: unknown field :colour for SearchEngine::Book (did you mean :color?)
 ```
 
 ## Troubleshooting

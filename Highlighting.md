@@ -5,7 +5,7 @@ When you want to emphasize matched query terms, use highlighting. It supports co
 Verbatim ticket example:
 
 ```ruby
-rel = SearchEngine::Product
+rel = SearchEngine::Book
   .highlight(fields: %i[name description], full_fields: %i[description], start_tag: "<em>", end_tag: "</em>", affix_tokens: 8, snippet_threshold: 30)
 ```
 
@@ -13,10 +13,10 @@ Variations:
 
 ```ruby
 # Use <mark> tags and only snippet fields
-SearchEngine::Product.highlight(fields: %i[name], start_tag: "<mark>", end_tag: "</mark>")
+SearchEngine::Book.highlight(fields: %i[name], start_tag: "<mark>", end_tag: "</mark>")
 
 # Only full_fields (no affix snippets)
-SearchEngine::Product.highlight(fields: %i[name], full_fields: %i[description])
+SearchEngine::Book.highlight(fields: %i[name], full_fields: %i[description])
 ```
 
 ## Compiler mapping

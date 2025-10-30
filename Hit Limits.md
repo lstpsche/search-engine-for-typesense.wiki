@@ -8,7 +8,7 @@ This page explains how to cap or validate the number of matching hits for a quer
 Verbatim from the ticket:
 
 ```ruby
-SearchEngine::Product.limit_hits(1_000).validate_hits!(max: 10_000)
+SearchEngine::Book.limit_hits(1_000).validate_hits!(max: 10_000)
 ```
 
 Common combinations in prose:

@@ -42,15 +42,15 @@ Summarizes the relation state by compiling params locally. No HTTP requests are 
 Usage:
 
 ```ruby
-rel = Product.all.where(active: true).where(brand_id: [1,2]).order(updated_at: :desc).page(2).per(20)
+rel = Book.all.where(active: true).where(author_id: [1,2]).order(updated_at: :desc).page(2).per(20)
 puts rel.explain
 ```
 
 Sample output:
 
 ```text
-SearchEngine::Product Relation
-  where: active:=true AND brand_id NOT IN [1, 2]
+SearchEngine::Book Relation
+  where: active:=true AND author_id NOT IN [1, 2]
   order: updated_at:desc
   select: id,name
   page/per: 2/20

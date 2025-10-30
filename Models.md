@@ -12,27 +12,27 @@ Related: [Relation](Relation), [Materializers](Materializers), [Upsert](Upsert)
 ### Declare a model
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
 
   # id is reserved and is not declared via `attribute`
-  attribute :name, :string
+  attribute :title, :string
 end
 ```
 
 ### Lookup
 
 ```ruby
-SearchEngine.collection_for(:products)
-#=> SearchEngine::Product
+SearchEngine.collection_for(:books)
+#=> SearchEngine::Book
 ```
 
 #### Convenience: find by id
 
 ```ruby
-SearchEngine::Product.find("SKU-1")
+SearchEngine::Book.find("BOOK-1")
 # same as:
-SearchEngine::Product.find_by(id: "SKU-1")
+SearchEngine::Book.find_by(id: "BOOK-1")
 ```
 
 Note: `.find` is available on the model class only; it is not delegated to relations.
@@ -50,19 +50,19 @@ Every Typesense document must include a unique String `id`. The gem computes thi
 - Override with `identify_by`:
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
 
   # Use a method name on the source record
-  identify_by :uuid
+  identify_by :isbn
 
   # or a custom proc
-  # identify_by ->(r) { "#{r.shop_id}-#{r.id}" }
+  # identify_by ->(r) { "#{r.publisher_id}-#{r.id}" }
 
   index do
-    source :active_record, model: ::Product
+    source :active_record, model: ::Book
     map do |r|
-      { name: r.name } # any provided :id here will be ignored
+      { title: r.title } # any provided :id here will be ignored
     end
   end
 end
@@ -79,14 +79,14 @@ Rules and behavior:
 Use `Model.create(attrs)` to insert a single document into the backing collection and get a hydrated instance back.
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
-  attribute :name, :string
-  identify_by :sku
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
+  attribute :title, :string
+  identify_by :isbn
 end
 
-product = SearchEngine::Product.create(name: "Milk", sku: "SKU-1")
-#=> #<SearchEngine::Product @id="SKU-1" @name="Milk" @doc_updated_at=...>
+book = SearchEngine::Book.create(title: "The Ruby Guide", isbn: "978-1234567890")
+#=> #<SearchEngine::Book @id="978-1234567890" @title="The Ruby Guide" @doc_updated_at=...>
 ```
 
 Notes:
@@ -101,27 +101,28 @@ Notes:
 Hydrated results are instances of your model class, so any instance methods you define are available on results.
 
 ```ruby
-class SearchEngine::Shop < SearchEngine::Base
-  collection :shops
+class SearchEngine::Publisher < SearchEngine::Base
+  collection :publishers
 
-  attribute :shop_brand_id, :integer
+  attribute :category_id, :integer
 
   index do
     # ... indexation logic ...
   end
 
-  def shop_brand_name
-    @shop_brand_name ||= ::ShopBrand.find_by(id: shop_brand_id).name
+  def category_name
+    @category_name ||= ::Category.find_by(id: category_id).name
   end
 end
 
-SearchEngine::Shop.first.shop_brand_name
-# => "Sample ShopBrand Name"
+SearchEngine::Publisher.first.category_name
+# => "Technical Publishing"
 ```
 
 Notes:
 
-- Declared attributes get `attr_reader`s automatically (e.g., `shop_brand_id`).
+- Declared attributes get `attr_reader`s automatically (e.g., `category_id`).
+- Boolean attributes automatically get a question-mark alias method (e.g., `available?` for `attribute :available, :boolean`).
 - See also: [Relation](Relation), [Materializers](Materializers)
 
 ### Instance association readers (joins)
@@ -182,14 +183,14 @@ Rules:
 Example (inline nested):
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
 
-  attribute :retail_prices, [:object], nested: {
+  attribute :prices, [:object], nested: {
     current_price: :float,
-    general_price: :float,
-    current_discount_percent: :float,
-    current_minimum_quantity: :integer,
+    list_price: :float,
+    discount_percent: :float,
+    minimum_quantity: :integer,
     price_type: :string,
     start_date: :string,
     end_date: :string
@@ -204,19 +205,19 @@ Backlinks: [Schema](Schema), [Home](Home)
 Define reusable, chainable scopes on your model. Scopes are evaluated against a fresh Relation (`all`) and must return a `SearchEngine::Relation`.
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
 
-  scope :active, -> { where(active: true) }
-  scope :mob_app_eligible, -> { where(active: true, blocked: false, mob_app_eligible: true) }
-  scope :by_store, ->(store_id) { where(store_id: store_id) }
+  scope :published, -> { where(published: true) }
+  scope :featured, -> { where(published: true, featured: true) }
+  scope :by_publisher, ->(publisher_id) { where(publisher_id: publisher_id) }
 end
 
 # Usage
-SearchEngine::Product
-  .active
-  .mob_app_eligible
-  .by_store(params[:store_id])
+SearchEngine::Book
+  .published
+  .featured
+  .by_publisher(params[:publisher_id])
   .search(params[:search_query])
 ```
 
@@ -233,10 +234,10 @@ value participates in the usual precedence: relation options override model
 default, which overrides global config (`SearchEngine.config.default_query_by`).
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
-  query_by :name, :description
-  # also accepts a comma string: query_by "name, description"
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
+  query_by :title, :description
+  # also accepts a comma string: query_by "title, description"
 end
 
 # Effective precedence inside compile
@@ -253,14 +254,43 @@ Backlinks: [Configuration](Configuration), [Relation](Relation)
 Attributes accept additional options to influence schema and query behavior.
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection :products
+class SearchEngine::Article < SearchEngine::Base
+  collection :articles
 
   attribute :title, :string, sort: true, optional: false, infix: true
   attribute :tags,  [:string], empty_filtering: true
   attribute :name,  :string, locale: "en"
+  attribute :published, :boolean
 end
 ```
+
+### Boolean attribute question-mark aliases
+
+When you declare a boolean attribute, a question-mark alias method is automatically created for convenient predicate-style access:
+
+```ruby
+class SearchEngine::Article < SearchEngine::Base
+  collection :articles
+
+  attribute :published, :boolean
+  attribute :featured, :boolean
+end
+
+article = SearchEngine::Article.from_document(
+  id: '1',
+  published: true,
+  featured: false
+)
+
+# Both forms work identically
+article.published   # => true
+article.published? # => true
+
+article.featured   # => false
+article.featured?  # => false
+```
+
+The question-mark alias is a simple method alias; it returns the same value as the regular reader with no additional logic. Only attributes declared with type `:boolean` (not array types like `[:boolean]`) receive this alias.
 
 Supported options and constraints:
 
@@ -301,8 +331,8 @@ As an alternative to inline `nested:` on `attribute`, you can declare subfields
 after the base attribute is defined as `:object` or `[:object]`:
 
 ```ruby
-attribute :retail_prices, [:object]
-nested :retail_prices,
+attribute :prices, [:object]
+nested :prices,
   current_price: :float,
   price_type: :string
 ```

@@ -44,16 +44,16 @@ See [Configuration](Configuration) for all options and ENV mapping.
 ## Define a minimal model
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection "products"
+class SearchEngine::Book < SearchEngine::Base
+  collection "books"
   attribute :id, :integer
-  attribute :name, :string
+  attribute :title, :string
 end
 
-SearchEngine::Product.where(name: "milk").select(:id, :name).limit(5).to_a
+SearchEngine::Book.where(title: "ruby").select(:id, :title).limit(5).to_a
 ```
 
-Ensure your Typesense `products` collection exists with at least `id` (int) and `name` (string).
+Ensure your Typesense `books` collection exists with at least `id` (int) and `title` (string).
 
 ### Create and index data (optional convenience)
 
@@ -61,10 +61,10 @@ You can let the model orchestrate schema and indexing:
 
 ```ruby
 # Create collection + apply schema if needed, reindex, retention cleanup
-SearchEngine::Product.index_collection
+SearchEngine::Book.index_collection
 
 # Index a specific partition (collection must exist and be in-sync)
-SearchEngine::Product.index_collection(partition: shop_id)
+SearchEngine::Book.index_collection(partition: publisher_id)
 ```
 
 See [Indexer](Indexer#model-indexation-index_collection) for details.
@@ -74,8 +74,8 @@ See [Indexer](Indexer#model-indexation-index_collection) for details.
 For one-off reindexing by key, call the model-level helper:
 
 ```ruby
-SearchEngine::Product.rebuild_partition!(partition: shop_id)
-SearchEngine::Product.rebuild_partition!(partition: shop_id, into: "optional_physical_collection")
+SearchEngine::Book.rebuild_partition!(partition: publisher_id)
+SearchEngine::Book.rebuild_partition!(partition: publisher_id, into: "optional_physical_collection")
 ```
 
 See [Indexer → Partitioning](Indexer#partitioning) for the partitioning DSL.
@@ -83,7 +83,7 @@ See [Indexer → Partitioning](Indexer#partitioning) for the partitioning DSL.
 ## First query (curl-free)
 
 Open `rails console` and paste the trailing line from the snippet above. It runs against Typesense
-and returns up to 5 `Product` records with only `id` and `name` hydrated. This uses the
+and returns up to 5 `Book` records with only `id` and `title` hydrated. This uses the
 Relation → Client stack under the hood.
 
 ## Request flow

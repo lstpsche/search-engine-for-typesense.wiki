@@ -92,8 +92,8 @@ rails 'search_engine:index:delete_stale[products]'
   - Preconditions: schema exists and alias resolves; sources accessible
   - Expected: summary of batches/partitions processed; retry counts, durations
   - Tip: model API supports optional dependency preflight
-    - `SearchEngine::Product.index_collection(pre: :ensure)` (ensure presence only)
-    - `SearchEngine::Product.index_collection(pre: :index)` (ensure + fix drift)
+    - `SearchEngine::Book.index_collection(pre: :ensure)` (ensure presence only)
+    - `SearchEngine::Book.index_collection(pre: :index)` (ensure + fix drift)
 - `index:delete_stale[products]`
   - What: delete documents not in the current source‑of‑truth snapshot via your
     `stale` rules (declared inside `index` and OR‑merged into a `filter_by`)

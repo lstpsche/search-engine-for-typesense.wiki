@@ -9,10 +9,10 @@ Relation is an immutable, chainable query object bound to a model class. It accu
 ## Quick start
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base; end
+class SearchEngine::Book < SearchEngine::Base; end
 
-r_1 = SearchEngine::Product.all
-r_2 = r_1.where(category: 'milk').order(:name).select(:id, :name).page(2).per(10)
+r_1 = SearchEngine::Book.all
+r_2 = r_1.where(category: 'fiction').order(:title).select(:id, :title).page(2).per(10)
 # r_1 is unchanged
 r_1.object_id != r_2.object_id #=> true
 r_1.empty?                    #=> true
@@ -23,7 +23,7 @@ r_1.empty?                    #=> true
 Every chainer creates a new instance via copy-on-write. The original relation remains unchanged.
 
 ```ruby
-r_1 = SearchEngine::Product.all
+r_1 = SearchEngine::Book.all
 r_2 = r_1.where(price: 10)
 r_1.object_id #=> 701...
 r_2.object_id #=> 702...
@@ -68,7 +68,7 @@ See [Client](Client) for execution context.
 `Relation#where` parses inputs into a Predicate AST via the [Query DSL](<Query DSL>) and stores nodes in `ast` (authoritative). Legacy string fragments are preserved for backward compatibility, but compilation prefers AST when present.
 
 ```ruby
-rel = SearchEngine::Product.where(id: 1).where(["price > ?", 100])
+rel = SearchEngine::Book.where(id: 1).where(["price > ?", 100])
 rel.ast # => [#<AST::Eq field=:id ...>, #<AST::Gt field=:price ...>]
 rel.to_typesense_params[:filter_by] # compiled string via Compiler
 ```
@@ -84,9 +84,9 @@ rel.to_typesense_params[:filter_by] # compiled string via Compiler
 The `where` chainer accepts three forms. Each call appends fragments with AND semantics. The relation is immutable and returns a new instance.
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .where(id: 5)
-  .where("brand_id:=[1,2,3]")
+  .where("author_id:=[1,2,3]")
   .where("price > ?", 100)
 ```
 
@@ -115,9 +115,9 @@ Notes:
 ## order / select / pagination
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .order(updated_at: :desc)
-  .select(:id, :name)
+  .select(:id, :title)
   .page(2).per(20)
 ```
 
@@ -144,7 +144,7 @@ Dedupe behavior: **order last-wins by field**, **select first-wins**.
 
 - **Relation#to_typesense_params**: compile immutable state to a Typesense body params object. Pure and deterministic. Omits URL-level options (cache knobs are handled by the client).
 - **Relation#to_h**: returns the compiled params as a Hash (deterministic order).
-- **Relation#inspect**: AR-style container with hydrated preview, e.g. `#<SearchEngine::Relation [#<SearchEngine::Product ...>, #<SearchEngine::Product ...>, ...]>`. Toggle via `SearchEngine.config.relation_print_materializes`.
+- **Relation#inspect**: AR-style container with hydrated preview, e.g. `#<SearchEngine::Relation [#<SearchEngine::Book ...>, #<SearchEngine::Book ...>, ...]>`. Toggle via `SearchEngine.config.relation_print_materializes`.
 
 ### Defaults merged
 
@@ -185,14 +185,14 @@ flowchart LR
 ### Examples
 
 ```ruby
-rel = SearchEngine::Product
-        .where(active: true, brand_id: [1,2])
+rel = SearchEngine::Book
+        .where(published: true, author_id: [1,2])
         .order(updated_at: :desc)
-        .select(:id, :name)
+        .select(:id, :title)
         .page(2).per(20)
 
 rel.to_typesense_params.to_h
-# => { q: "*", query_by: "name,description", filter_by: "brand_id:=[1,2] && active:=true", sort_by: "updated_at:desc", include_fields: "id,name", page: 2, per_page: 20 }
+# => { q: "*", query_by: "title,description", filter_by: "author_id:=[1,2] && published:=true", sort_by: "updated_at:desc", include_fields: "id,title", page: 2, per_page: 20 }
 ```
 
 Note: URL options (e.g., caching knobs) are handled by the [Client](Client) via common params, not by the compiler.

@@ -10,7 +10,7 @@ Stream documents into a physical collection via JSONL bulk import with retries, 
 ### API
 
 ```ruby
-SearchEngine::Indexer.import!(SearchEngine::Product, into: "products_20251001_010203_001", enum: enumerable_batches, batch_size: 2000)
+SearchEngine::Indexer.import!(SearchEngine::Book, into: "books_20251001_010203_001", enum: enumerable_batches, batch_size: 2000)
 ```
 
 - **into**: physical collection name
@@ -61,8 +61,8 @@ Adapters provide batched records for the Indexer in a memory-stable way. Each ad
 Examples:
 
 ```ruby
-source :active_record, model: ::Product, scope: -> { where(active: true) }, batch_size: 2000
-source :sql, sql: "SELECT * FROM products WHERE active = TRUE", fetch_size: 2000
+source :active_record, model: ::Book, scope: -> { where(published: true) }, batch_size: 2000
+source :sql, sql: "SELECT * FROM books WHERE published = TRUE", fetch_size: 2000
 source :lambda do |cursor: nil, partition: nil|
   Enumerator.new { |y| external_api.each_page(cursor) { |rows| y << rows } }
 end
@@ -76,22 +76,22 @@ end
 Backlinks: [Models](Models), [Schema](Schema)
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection "products"
-  attribute :shop_id, :integer
-  attribute :brand_id, :integer
-  attribute :brand_name, :string
+class SearchEngine::Book < SearchEngine::Base
+  collection "books"
+  attribute :publisher_id, :integer
+  attribute :author_id, :integer
+  attribute :author_name, :string
   attribute :price_cents, :integer
 
   # Default identity is record.id.to_s; override if needed
-  # identify_by :uuid
-  # identify_by ->(r) { "#{r.shop_id}-#{r.id}" }
+  # identify_by :isbn
+  # identify_by ->(r) { "#{r.publisher_id}-#{r.id}" }
 
   index do
-    source :active_record, model: ::Product, scope: -> { where(active: true) }
+    source :active_record, model: ::Book, scope: -> { where(published: true) }
     map do |r|
       # :id from map is ignored; mapper injects computed id
-      { shop_id: r.shop_id, brand_id: r.brand_id, brand_name: r.brand&.name, price_cents: r.price_cents }
+      { publisher_id: r.publisher_id, author_id: r.author_id, author_name: r.author&.name, price_cents: r.price_cents }
     end
   end
 end
@@ -102,9 +102,9 @@ Model → Document mapping:
 | Model field | Document field | Transform |
 | --- | --- | --- |
 | `id` | `id` | identity |
-| `shop_id` | `shop_id` | identity |
-| `brand_id` | `brand_id` | identity |
-| `brand.name` | `brand_name` | rename + safe navigation |
+| `publisher_id` | `publisher_id` | identity |
+| `author_id` | `author_id` | identity |
+| `author.name` | `author_name` | rename + safe navigation |
 | `price_cents` | `price_cents` | identity |
 
 Validation:
@@ -119,15 +119,15 @@ Validation:
 If an array attribute is declared with `empty_filtering: true`, the mapper auto-populates a hidden boolean `<name>_empty` per document:
 
 ```ruby
-attribute :promotion_ids, [:string], empty_filtering: true
-# Mapper stores: promotion_ids_empty = promotion_ids.nil? || promotion_ids.empty?
+attribute :category_ids, [:string], empty_filtering: true
+# Mapper stores: category_ids_empty = category_ids.nil? || category_ids.empty?
 ```
 
 Hidden fields are included in the schema and documents but are not exposed via model APIs/inspect.
 
 Runtime API:
 
-- `mapper = SearchEngine::Mapper.for(SearchEngine::Product)`
+- `mapper = SearchEngine::Mapper.for(SearchEngine::Book)`
 - `docs, report = mapper.map_batch!(rows, batch_index: 1)`
 - Emits `search_engine.mapper.batch_mapped` per batch with: `collection`, `batch_index`, `docs_count`, `duration_ms`, `missing_required_count`, `extra_keys_count`, `invalid_type_count`, `coerced_count`.
 
@@ -137,15 +137,15 @@ Backlinks: [Schema](Schema), [CLI](CLI), [Observability](Observability)
 
 ```ruby
 index do
-  partitions { Shop.pluck(:id) }
-  partition_fetch { |shop_id| ::Product.where(shop_id: shop_id).in_batches(of: 2000) }
-  before_partition { |shop_id| delete_by filter_by: "shop_id:=#{shop_id}" }
-  after_partition  { |shop_id| nil } # custom metrics
+  partitions { Publisher.pluck(:id) }
+  partition_fetch { |publisher_id| ::Book.where(publisher_id: publisher_id).in_batches(of: 2000) }
+  before_partition { |publisher_id| delete_by filter_by: "publisher_id:=#{publisher_id}" }
+  after_partition  { |publisher_id| nil } # custom metrics
 end
 ```
 
 ```ruby
-SearchEngine::Indexer.rebuild_partition!(SearchEngine::Product, partition: shop_id)
+SearchEngine::Indexer.rebuild_partition!(SearchEngine::Book, partition: publisher_id)
 ```
 
 #### Model-level shortcut
@@ -153,10 +153,10 @@ SearchEngine::Indexer.rebuild_partition!(SearchEngine::Product, partition: shop_
 You can call the same operation directly on the collection model. This delegates to the Indexer and returns the same `SearchEngine::Indexer::Summary` (or an Array when multiple partitions are provided).
 
 ```ruby
-SearchEngine::Product.rebuild_partition!(partition: shop_id)
-SearchEngine::Product.rebuild_partition!(partition: shop_id, into: "optional_physical_collection")
+SearchEngine::Book.rebuild_partition!(partition: publisher_id)
+SearchEngine::Book.rebuild_partition!(partition: publisher_id, into: "optional_physical_collection")
 # Multiple keys return an Array<Summary>:
-SearchEngine::Product.rebuild_partition!(partition: [1, 2, 3])
+SearchEngine::Book.rebuild_partition!(partition: [1, 2, 3])
 ```
 
 ```mermaid
@@ -181,11 +181,11 @@ High-level convenience API that orchestrates schema lifecycle and (partitioned) 
 
 ```ruby
 # Full indexation flow (create/apply schema if needed, reindex, retention)
-SearchEngine::Product.index_collection
+SearchEngine::Book.index_collection
 
 # Partial indexation by key(s) (requires collection present and schema in-sync)
-SearchEngine::Product.index_collection(partition: shop_id)
-SearchEngine::Product.index_collection(partition: [shop_id_1, shop_id_2])
+SearchEngine::Book.index_collection(partition: publisher_id)
+SearchEngine::Book.index_collection(partition: [publisher_id_1, publisher_id_2])
 ```
 
 Behavior:
@@ -209,13 +209,13 @@ You can ask the engine to walk direct and transitive `belongs_to` dependencies a
 
 ```ruby
 # Ensure dependencies exist (create/apply+index only when missing)
-SearchEngine::Product.index_collection(pre: :ensure)
+SearchEngine::Book.index_collection(pre: :ensure)
 
 # Ensure dependencies exist and also fix drift (apply+index when missing or drift)
-SearchEngine::Product.index_collection(pre: :index)
+SearchEngine::Book.index_collection(pre: :index)
 
 # Partial with preflight
-SearchEngine::Product.index_collection(partition: shop_id, pre: :ensure)
+SearchEngine::Book.index_collection(partition: publisher_id, pre: :ensure)
 ```
 
 Notes:
@@ -284,7 +284,7 @@ Backlinks: [Models](Models) · [Schema](Schema) · [Observability](Observability
 Backlinks: [CLI](CLI), [Observability](Observability), [Troubleshooting](Troubleshooting), [Configuration](Configuration)
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
+class SearchEngine::Book < SearchEngine::Base
   index do
     # Register one or more stale rules; they will be OR‑merged
     stale scope: :archived           # scope must return a Relation
@@ -292,27 +292,27 @@ class SearchEngine::Product < SearchEngine::Base
     stale filter: "status:=archived" # raw Typesense fragment
     stale({ ends_at: ..Time.zone.now })
     stale do |partition: nil|        # custom per‑partition rule
-      partition ? { shop_id: partition, archived: true } : "archived:=true"
+      partition ? { publisher_id: partition, archived: true } : "archived:=true"
     end
   end
 end
 ```
 
 ```ruby
-SearchEngine::Indexer.delete_stale!(SearchEngine::Product, partition: nil)
+SearchEngine::Indexer.delete_stale!(SearchEngine::Book, partition: nil)
 ```
 
 - Compiles all declared `stale` rules into an OR‑merged `filter_by` string and issues `DELETE /collections/:collection/documents` with `filter_by`.
 - If no rules are defined or all resolve to blank for the given partition, deletion is skipped.
 - Strict-mode guardrails block suspicious catch-alls; enable via `SearchEngine.config.stale_deletes.strict_mode = true`.
-- Dry-run preview: `SearchEngine::Indexer.delete_stale!(SearchEngine::Product, partition: shop_id, dry_run: true)` returns a summary without deleting.
+- Dry-run preview: `SearchEngine::Indexer.delete_stale!(SearchEngine::Book, partition: publisher_id, dry_run: true)` returns a summary without deleting.
 
 Typical filters:
 
 | Pattern | Example |
 | --- | --- |
 | Archived flag | `archived:=true` |
-| Partition + archived | `shop_id:=123 && archived:=true` |
+| Partition + archived | `publisher_id:=123 && archived:=true` |
 | Date threshold | `updated_at:<"2025-01-01T00:00:00Z"` or `updated_at:<1704067200` |
 
 ```mermaid
@@ -337,13 +337,13 @@ You can preview or chain on the stale set using a scope-like class method that r
 
 ```ruby
 # Partition-specific stale docs compiled from `stale` rules
-SearchEngine::Product.stale(partition: 42)
+SearchEngine::Book.stale(partition: 42)
 
 # Whole-collection stale docs (if none of the rules depend on partition)
-SearchEngine::Product.stale
+SearchEngine::Book.stale
 
 # Chainable like AR
-SearchEngine::Product.stale(partition: 42).limit(10).pluck(:id)
+SearchEngine::Book.stale(partition: 42).limit(10).pluck(:id)
 ```
 
 Notes:
@@ -361,8 +361,8 @@ Notes:
 Define stale cleanup rules alongside your index DSL. Each `stale` call registers one rule; cleanup runs them with OR semantics.
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
-  collection "products"
+class SearchEngine::Book < SearchEngine::Base
+  collection "books"
 
   index do
     stale scope: :archived           # reuse a model scope (must return a Relation)
@@ -370,7 +370,7 @@ class SearchEngine::Product < SearchEngine::Base
     stale filter: "status:=archived" # raw Typesense fragment
     stale({ ends_at: ..Time.zone.now }) # hash converted via Sanitizer
     stale do |partition: nil|        # custom filter per partition
-      partition ? "shop_id:=#{partition} && archived:=true" : "archived:=true"
+      partition ? "publisher_id:=#{partition} && archived:=true" : "archived:=true"
     end
 
     map do |record|
@@ -384,9 +384,9 @@ Runtime cleanup is now available directly on the model:
 
 ```ruby
 # Deletes documents matching any declared stale rules
-SearchEngine::Product.cleanup
-SearchEngine::Product.cleanup(partition: 42)
-SearchEngine::Product.cleanup(into: "products_20251011_120000_001")
+SearchEngine::Book.cleanup
+SearchEngine::Book.cleanup(partition: 42)
+SearchEngine::Book.cleanup(into: "books_20251011_120000_001")
 ```
 
 `SearchEngine::Base.cleanup` delegates to `SearchEngine::Deletion.delete_by`, emitting the same `search_engine.indexer.delete_stale` instrumentation. When no stale configuration exists, it logs a skip and returns `0`.
@@ -423,7 +423,7 @@ end
 ```
 
 - **What it does:** routes per-partition rebuilds either synchronously (inline) or via `ActiveJob`.
-- **API:** `SearchEngine::Dispatcher.dispatch!(SearchEngine::Product, partition: key, into: nil, mode: nil, queue: nil, metadata: {})`
+- **API:** `SearchEngine::Dispatcher.dispatch!(SearchEngine::Book, partition: key, into: nil, mode: nil, queue: nil, metadata: {})`
   - Returns an object describing the action: for ActiveJob `{ mode: :active_job, job_id, queue, collection, partition, into }`; for inline `{ mode: :inline, collection, partition, into, indexer_summary, duration_ms }`.
 - **Mode resolution:** `mode || SearchEngine.config.indexer.dispatch` with a fallback to `:inline` if ActiveJob is unavailable.
 - **Queue name:** taken from `queue || SearchEngine.config.indexer.queue_name`.

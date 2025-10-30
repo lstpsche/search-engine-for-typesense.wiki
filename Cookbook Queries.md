@@ -31,7 +31,7 @@ Copy these minimal patterns and adapt fields to your models. Prefer `dry_run!` a
 Small set lookup by ID.
 
 ```ruby
-SearchEngine::Product.where(id: 42)
+SearchEngine::Book.where(id: 42)
 ```
 
 Why it works / gotchas:
@@ -46,8 +46,8 @@ Why it works / gotchas:
 Begins‑with or contains‑like filters via templates/raw.
 
 ```ruby
-SearchEngine::Product.where(["name PREFIX ?", "mil"])  # prefix
-SearchEngine::Product.where("name:~=milk")               # infix (raw)
+SearchEngine::Book.where(["name PREFIX ?", "mil"])  # prefix
+SearchEngine::Book.where("name:~=milk")               # infix (raw)
 ```
 
 Why / gotchas:
@@ -62,7 +62,7 @@ Why / gotchas:
 Match any of several brands.
 
 ```ruby
-SearchEngine::Product.where(brand_id: [1, 2, 3])
+SearchEngine::Book.where(author_id: [1, 2, 3])
 ```
 
 Why / gotchas:
@@ -76,7 +76,7 @@ Why / gotchas:
 Use two comparators for numeric ranges.
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .where(["price >= ?", 100])
   .where(["price <= ?", 200])
   .order(price: :asc)
@@ -93,7 +93,7 @@ Why / gotchas:
 Classic page/per; prefer this over `limit/offset` unless you need offset math.
 
 ```ruby
-SearchEngine::Product.page(2).per(20)
+SearchEngine::Book.page(2).per(20)
 ```
 
 Why / gotchas:
@@ -107,9 +107,9 @@ Why / gotchas:
 Combine multiple filters with AND semantics across calls.
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .where(category: "dairy")
-  .where(brand_id: [1, 2])
+  .where(author_id: [1, 2])
   .where(["price <= ?", 500])
 ```
 
@@ -124,7 +124,7 @@ Why / gotchas:
 Pin two IDs and hide one; keep network‑safe while inspecting.
 
 ```ruby
-rel = SearchEngine::Product.pin("p_12", "p_34").hide("p_99")
+rel = SearchEngine::Book.pin("p_12", "p_34").hide("p_99")
 rel.dry_run!
 ```
 
@@ -140,7 +140,7 @@ Why / gotchas:
 First hit per group, up to N hits inside each.
 
 ```ruby
-SearchEngine::Product.group_by(:brand_id, limit: 2)
+SearchEngine::Book.group_by(:author_id, limit: 2)
 ```
 
 Why / gotchas:
@@ -172,8 +172,8 @@ Send two labeled relations in one round‑trip.
 
 ```ruby
 res = SearchEngine.multi_search do |m|
-  m.add :products, SearchEngine::Product.where(category: "dairy").per(5)
-  m.add :brands,   SearchEngine::Brand.where(["name PREFIX ?", "mil"]).per(3)
+  m.add :books, SearchEngine::Book.where(category: "dairy").per(5)
+  m.add :brands,   SearchEngine::Publisher.where(["name PREFIX ?", "mil"]).per(3)
 end
 ```
 
@@ -188,7 +188,7 @@ Why / gotchas:
 Use `explain` or `dry_run!` to preview without I/O:
 
 ```ruby
-rel = SearchEngine::Product.where(active: true).order(updated_at: :desc).per(10)
+rel = SearchEngine::Book.where(active: true).order(updated_at: :desc).per(10)
 puts rel.explain
 rel.dry_run!
 ```
@@ -217,12 +217,12 @@ Related links: [Query DSL](<Query DSL>), [Compiler](Compiler), [DX](DX),
 Add facets and facet queries:
 
 ```ruby
-rel = SearchEngine::Product
-  .facet_by(:brand_id, max_values: 20)
+rel = SearchEngine::Book
+  .facet_by(:author_id, max_values: 20)
   .facet_query(:price, "[0..9]", label: "under_10")
 
 res = rel.execute
-res.facet_values("brand_id") # => array of { value:, count:, ... }
+res.facet_values("author_id") # => array of { value:, count:, ... }
 ```
 
 See `docs/faceting.md` for details.

@@ -27,11 +27,11 @@ SearchEngine.configure do |c|
   # c.presets.locked_domains = %i[filter_by sort_by include_fields exclude_fields]
 end
 
-class SearchEngine::Product < SearchEngine::Base
+class SearchEngine::Book < SearchEngine::Base
   default_preset :popular_products
 end
 
-SearchEngine::Product.default_preset_name
+SearchEngine::Book.default_preset_name
 # => "prod_popular_products"
 ```
 
@@ -45,15 +45,15 @@ Apply a preset with copy‑on‑write semantics, validate inputs, and keep chain
 
 ```ruby
 # Merge (default)
-SearchEngine::Product.preset(:popular_products)
+SearchEngine::Book.preset(:popular_products)
   .where(active: true)
   .order(updated_at: :desc)
 
 # Only preset
-SearchEngine::Product.preset(:aggressive_sale, mode: :only).page(1).per(24)
+SearchEngine::Book.preset(:aggressive_sale, mode: :only).page(1).per(24)
 
 # Locked preset (chain cannot override preset filters/sorts)
-SearchEngine::Product.preset(:brand_curated, mode: :lock).order(price: :asc) # order will be dropped
+SearchEngine::Book.preset(:brand_curated, mode: :lock).order(price: :asc) # order will be dropped
 ```
 
 - `Relation#preset(name, mode: :merge)` validates the name and mode
@@ -123,7 +123,7 @@ flowchart LR
 Example (reused):
 
 ```ruby
-rel = SearchEngine::Product
+rel = SearchEngine::Book
         .preset(:popular_products, mode: :only)
         .where(active: true)
 rel.to_typesense_params
@@ -173,8 +173,8 @@ Example (reused):
 
 ```ruby
 res = SearchEngine.multi_search do |m|
-  m.add :products, SearchEngine::Product.preset(:popular_products).per(5)
-  m.add :brands,   SearchEngine::Brand.preset(:brand_popularity, mode: :only).per(3)
+  m.add :books, SearchEngine::Book.preset(:popular_products).per(5)
+  m.add :brands,   SearchEngine::Publisher.preset(:brand_popularity, mode: :only).per(3)
 end
 ```
 

@@ -17,18 +17,18 @@ rails 'search_engine:index:delete_stale[collection,partition]'
 rails search_engine:doctor
 ```
 
-- **collection**: either a fully-qualified class name (e.g., `SearchEngine::Product`) or a logical identifier (e.g., `product`/`products`).
+- **collection**: either a fully-qualified class name (e.g., `SearchEngine::Book`) or a logical identifier (e.g., `book`/`books`).
 - **partition**: opaque partition key. Numeric strings are parsed as integers; otherwise treated as strings.
 
 ## Usage
 
 - Show tasks: `rails -T | grep search_engine`
-- Diff schema: `rails 'search_engine:schema:diff[SearchEngine::Product]'`
-- Apply schema: `rails 'search_engine:schema:apply[products]'`
-- Rollback schema: `rails 'search_engine:schema:rollback[products]'`
-- Rebuild all partitions: `rails 'search_engine:index:rebuild[SearchEngine::Product]'`
-- Rebuild a partition: `rails 'search_engine:index:rebuild_partition[SearchEngine::Product,42]'`
-- Delete stale docs: `rails 'search_engine:index:delete_stale[products,42]'`
+- Diff schema: `rails 'search_engine:schema:diff[SearchEngine::Book]'`
+- Apply schema: `rails 'search_engine:schema:apply[books]'`
+- Rollback schema: `rails 'search_engine:schema:rollback[books]'`
+- Rebuild all partitions: `rails 'search_engine:index:rebuild[SearchEngine::Book]'`
+- Rebuild a partition: `rails 'search_engine:index:rebuild_partition[SearchEngine::Book,42]'`
+- Delete stale docs: `rails 'search_engine:index:delete_stale[books,42]'`
 - Doctor diagnostics: `rails search_engine:doctor`
 
 > Note: `rails -T` always prints task names without quotes (e.g., `rails search_engine:index:rebuild[collection]`). When invoking tasks that use brackets, wrap the whole invocation in quotes to avoid shell globbing, e.g., `rails 'search_engine:index:rebuild[products]'`.
@@ -36,7 +36,7 @@ rails search_engine:doctor
 Tip about commas: quote or avoid spaces inside brackets.
 
 ```bash
-rails 'search_engine:index:rebuild_partition[SearchEngine::Product,42]'
+rails 'search_engine:index:rebuild_partition[SearchEngine::Book,42]'
 ```
 
 ## Environment flags

@@ -11,19 +11,19 @@ Typesense schema.
 
 | Helper | Purpose | Returns |
 | --- | --- | --- |
-| `SearchEngine::Product.upsert(record: ...)` | Map a single source record and upsert it | `Integer` (`0` or `1`)
-| `SearchEngine::Product.upsert(data: ...)`   | Validate pre-mapped data and upsert it   | `Integer` (`0` or `1`)
-| `SearchEngine::Product.upsert_bulk(records: ...)` | Map many source records and import in one JSONL batch | `Hash` summary |
-| `SearchEngine::Product.upsert_bulk(data: ...)`    | Validate an array of mapped hashes and import once   | `Hash` summary |
+| `SearchEngine::Book.upsert(record: ...)` | Map a single source record and upsert it | `Integer` (`0` or `1`)
+| `SearchEngine::Book.upsert(data: ...)`   | Validate pre-mapped data and upsert it   | `Integer` (`0` or `1`)
+| `SearchEngine::Book.upsert_bulk(records: ...)` | Map many source records and import in one JSONL batch | `Hash` summary |
+| `SearchEngine::Book.upsert_bulk(data: ...)`    | Validate an array of mapped hashes and import once   | `Hash` summary |
 
 ### Single-document flow
 
 ```ruby
-product = Product.find(42)
-SearchEngine::Product.upsert(record: product)      # mapper runs
+book = Book.find(42)
+SearchEngine::Book.upsert(record: book)      # mapper runs
 
-mapped = SearchEngine::Product.mapped_data_for(product)
-SearchEngine::Product.upsert(data: mapped)         # assume already mapped
+mapped = SearchEngine::Book.mapped_data_for(book)
+SearchEngine::Book.upsert(data: mapped)         # assume already mapped
 ```
 
 * Provide either `record:` or `data:` (passing both raises `InvalidParams`).
@@ -35,10 +35,10 @@ SearchEngine::Product.upsert(data: mapped)         # assume already mapped
 ### Bulk flow
 
 ```ruby
-records = Product.where(shop_id: shop.id).limit(100)
-summary = SearchEngine::Product.upsert_bulk(records: records)
+records = Book.where(publisher_id: publisher.id).limit(100)
+summary = SearchEngine::Book.upsert_bulk(records: records)
 # => {
-#      collection: "products",
+#      collection: "books",
 #      docs_count: 100,
 #      success_count: 100,
 #      failure_count: 0,
@@ -48,8 +48,8 @@ summary = SearchEngine::Product.upsert_bulk(records: records)
 ```
 
 ```ruby
-payloads = products.map { |p| SearchEngine::Product.mapped_data_for(p) }
-SearchEngine::Product.upsert_bulk(data: payloads)
+payloads = books.map { |b| SearchEngine::Book.mapped_data_for(b) }
+SearchEngine::Book.upsert_bulk(data: payloads)
 ```
 
 Bulk helpers stream a single JSONL payload through `SearchEngine::Client#import_documents` with

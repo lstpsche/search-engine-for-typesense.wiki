@@ -5,8 +5,8 @@ Faceting lets you present category-like distributions for fields alongside searc
 Use chainable, immutable methods on `Relation`:
 
 ```ruby
-rel = SearchEngine::Product
-  .facet_by(:brand_id, max_values: 20)
+rel = SearchEngine::Book
+  .facet_by(:author_id, max_values: 20)
   .facet_by(:category, sort: :count)
   .facet_query(:price, "[0..9]", label: "under_10")
 ```
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Result helpers
 
-- `Result#facets` → `{ "brand_id" => [ { value:, count:, highlighted:, label: }, ... ] }`
+- `Result#facets` → `{ "author_id" => [ { value:, count:, highlighted:, label: }, ... ] }`
 - `Result#facet_values(name)` → array of value/count hashes for a field.
 - `Result#facet_value_map(name)` → convenience `{ value => count }` hash.
 

@@ -13,7 +13,7 @@ Developer‑experience helpers on `Relation` visualize compiled requests and ena
 ## Helpers & examples
 
 ```ruby
-rel = SearchEngine::Product
+rel = SearchEngine::Book
         .where(active: true)
         .order(updated_at: :desc)
         .select(:id, :name)
@@ -54,7 +54,7 @@ rails g search_engine:install
 rails g search_engine:model Product --collection products --attrs id:integer name:string
 ```
 
-In `rails console`, use inline helpers: `SE.q("milk")`, `SE.ms { |m| m.add :products, SE.q("milk").per(5) }`.
+In `rails console`, use inline helpers: `SE.q("milk")`, `SE.ms { |m| m.add :books, SE.q("milk").per(5) }`.
 
 - **Default model resolution**: set `SearchEngine.config.default_console_model` (Class or String). If unset, the helper falls back to the single registered model; ambiguous cases raise with a hint.
 - **Options**: `SE.q` accepts `select:`, `per:`, `page:`, and `where:`. Any remaining options are forwarded to the relation via `options(...)`.
@@ -63,5 +63,5 @@ Backlinks: [Quickstart](Quickstart), [Relation](Relation), [Multi‑search](Mult
 
 ### Troubleshooting
 
-- **No default model configured**: Set `SearchEngine.config.default_console_model = 'SearchEngine::Product'` or ensure only one model is registered. See section above.
+- **No default model configured**: Set `SearchEngine.config.default_console_model = 'SearchEngine::Book'` or ensure only one model is registered. See section above.
 - **Unknown attribute type**: Allowed types include `string`, `integer`, `float`, `boolean`, `datetime`, `time`, `datetime_string`, `time_string`, `json`. See [Field selection → Guardrails](<Field Selection>#guardrails-errors) and [Troubleshooting](Troubleshooting).

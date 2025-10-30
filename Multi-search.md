@@ -18,13 +18,13 @@ Federate multiple labeled `Relation`s into a single Typesense multi-search reque
 
 ```ruby
 res = SearchEngine.multi_search(common: { query_by: SearchEngine.config.default_query_by }) do |m|
-  m.add :products, Product.where(category_id: 5).select(:id, :name).per(10)
-  m.add :brands,   Brand.where('name:~rud').per(5)
+  m.add :books, Book.where(category_id: 5).select(:id, :name).per(10)
+  m.add :brands,   Publisher.where('name:~rud').per(5)
 end
 
-res[:products].found
+res[:books].found
 res.dig(:brands).to_a
-res.labels #=> [:products, :brands]
+res.labels #=> [:books, :brands]
 ```
 
 ### Label rules
@@ -41,8 +41,8 @@ res.labels #=> [:products, :brands]
 
 ```ruby
 res = SearchEngine.multi_search(common: { q: 'milk', per_page: 50 }) do |m|
-  m.add :products, Product.all.per(10) # per_page: 10 overrides common 50
-  m.add :brands,   Brand.all           # per_page not present, inherits 50
+  m.add :books, Book.all.per(10) # per_page: 10 overrides common 50
+  m.add :brands,   Publisher.all           # per_page not present, inherits 50
 end
 ```
 
@@ -69,7 +69,7 @@ Example payload shape:
 
 ```ruby
 {
-  collection: "products",
+  collection: "books",
   q: "*",
   query_by: SearchEngine.config.default_query_by,
   filter_by: "category_id:=5",
@@ -123,10 +123,10 @@ flowchart TD
 Usage (shape matches the default helper):
 
 ```ruby
-mr = SearchEngine.multi_search_result { |m| m.add :products, rel1; m.add :brands, rel2 }
-mr[:products].found
+mr = SearchEngine.multi_search_result { |m| m.add :books, rel1; m.add :brands, rel2 }
+mr[:books].found
 mr.dig(:brands).to_a
-mr.labels # => [:products, :brands]
+mr.labels # => [:books, :brands]
 ```
 
 Note: A convenience helper `SearchEngine.multi_search_result` returns a `MultiResult` directly without changing the default behavior of `SearchEngine.multi_search`.
@@ -143,8 +143,8 @@ If you prefer the raw response returned by the Typesense client, use:
 
 ```ruby
 raw = SearchEngine.multi_search_raw(common: { query_by: SearchEngine.config.default_query_by }) do |m|
-  m.add :products, Product.where(category_id: 5).per(10)
-  m.add :brands,   Brand.where('name:~rud').per(5)
+  m.add :books, Book.where(category_id: 5).per(10)
+  m.add :brands,   Publisher.where('name:~rud').per(5)
 end
 ```
 
@@ -232,8 +232,8 @@ Example:
 
 ```ruby
 res = SearchEngine.multi_search do |m|
-  m.add :products, SearchEngine::Product.preset(:popular_products).per(5)
-  m.add :brands,   SearchEngine::Brand.preset(:brand_popularity, mode: :only).per(3)
+  m.add :books, SearchEngine::Book.preset(:popular_products).per(5)
+  m.add :brands,   SearchEngine::Publisher.preset(:brand_popularity, mode: :only).per(3)
 end
 ```
 
@@ -264,8 +264,8 @@ Example:
 
 ```ruby
 res = SearchEngine.multi_search do |m|
-  m.add :products, SearchEngine::Product.curate(pin: %w[p_1 p_2])
-  m.add :brands,   SearchEngine::Brand.curate(hide: %w[b9 b10], filter_curated_hits: true)
+  m.add :books, SearchEngine::Book.curate(pin: %w[p_1 p_2])
+  m.add :brands,   SearchEngine::Publisher.curate(hide: %w[b9 b10], filter_curated_hits: true)
 end
 ```
 

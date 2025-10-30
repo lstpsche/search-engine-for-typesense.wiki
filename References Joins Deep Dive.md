@@ -27,7 +27,7 @@ with bi‑directional relationships. Examples use mock models like `SearchEngine
 class SearchEngine::Book < SearchEngine::Base
   collection :books
   attribute :id, :integer
-  attribute :author_id, :integer
+  attribute :author_id, :string  # Reference fields must be :string or [:string]
 
   # books.author_id → authors.id
   # belongs_to defaults are association‑name based:

@@ -15,13 +15,13 @@ low‑level API when you need full control.
 ## Relation‑level: delete_all
 
 ```ruby
-# Delete all active=false products (compiled to filter_by)
-SearchEngine::Product.where(active: false).delete_all
+# Delete all published=false books (compiled to filter_by)
+SearchEngine::Book.where(published: false).delete_all
 
 # Override physical collection and partition context if needed
-SearchEngine::Product
-  .where(shop_id: 123)
-  .delete_all(into: "products_20251011_120000_001", partition: 123, timeout_ms: 5_000)
+SearchEngine::Book
+  .where(publisher_id: 123)
+  .delete_all(into: "books_20251011_120000_001", partition: 123, timeout_ms: 5_000)
 ```
 
 - Compiles current `where` AST to `filter_by` and sends `DELETE /documents`.
@@ -46,14 +46,14 @@ Use either a filter string or a Hash that will be converted safely.
 
 ```ruby
 # String form
-SearchEngine::Product.delete_by("archived:=true && shop_id:=123")
+SearchEngine::Book.delete_by("archived:=true && publisher_id:=123")
 
 # Hash form (converted via Sanitizer)
-SearchEngine::Product.delete_by(archived: true, shop_id: 123)
+SearchEngine::Book.delete_by(archived: true, publisher_id: 123)
 
 # With options
-SearchEngine::Product.delete_by(
-  { archived: true }, into: "products_20251011_120000_001", partition: 123, timeout_ms: 2_000
+SearchEngine::Book.delete_by(
+  { archived: true }, into: "books_20251011_120000_001", partition: 123, timeout_ms: 2_000
 )
 ```
 
@@ -68,11 +68,11 @@ Rules:
 Delete a single hydrated record by its document id.
 
 ```ruby
-product = SearchEngine::Product.find_by(product_id: 123123)
-product.delete # => 1 when deleted, 0 when nothing matched
+book = SearchEngine::Book.find_by(book_id: 123123)
+book.delete # => 1 when deleted, 0 when nothing matched
 
 # Options (parity with relation delete_all)
-product.delete(into: "products_20251011_120000_001", partition: 123, timeout_ms: 2_000)
+book.delete(into: "books_20251011_120000_001", partition: 123, timeout_ms: 2_000)
 ```
 
 Notes:
@@ -84,7 +84,7 @@ Notes:
 
 ```ruby
 SearchEngine::Deletion.delete_by(
-  klass: SearchEngine::Product,
+  klass: SearchEngine::Book,
   filter: "archived:=true",
   into: nil, partition: nil, timeout_ms: nil
 )

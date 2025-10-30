@@ -40,13 +40,13 @@ Insert:
 
 ```ruby
 # Pin two products to the top and hide one, with an override tag
-SearchEngine::Product
+SearchEngine::Book
   .pin("p_12", "p_34")
   .hide("p_99")
   .curate(override_tags: ["homepage"], filter_curated_hits: false)
 
 # One‑shot
-SearchEngine::Product.curate(pin: %w[p_12 p_34], hide: %w[p_99], override_tags: %w[homepage])
+SearchEngine::Book.curate(pin: %w[p_12 p_34], hide: %w[p_99], override_tags: %w[homepage])
 ```
 
 ## Compiler mapping
@@ -80,7 +80,7 @@ flowchart TD
 Insert:
 
 ```ruby
-rel = SearchEngine::Product
+rel = SearchEngine::Book
         .curate(pin: %w[p_1 p_2], hide: %w[p9], override_tags: %w[homepage], filter_curated_hits: true)
 rel.to_typesense_params
 # => {
@@ -127,8 +127,8 @@ Insert:
 
 ```ruby
 res = SearchEngine.multi_search do |m|
-  m.add :products, SearchEngine::Product.curate(pin: %w[p_1 p_2])
-  m.add :brands,   SearchEngine::Brand.curate(hide: %w[b9 b10], filter_curated_hits: true)
+  m.add :books, SearchEngine::Book.curate(pin: %w[p_1 p_2])
+  m.add :brands,   SearchEngine::Publisher.curate(hide: %w[b9 b10], filter_curated_hits: true)
 end
 ```
 
@@ -175,7 +175,7 @@ Events are counts/flags only; IDs/tags are redacted. A compact logging subscribe
 Compact logging (examples; no IDs/tags):
 
 - Text: `[se.search] collection=products status=200 duration=12.3ms cu=p:2|h:1|f:false|t:1`
-- JSON: `{ "event":"search", "collection":"products", "curation_pinned_count":2, "curation_hidden_count":1, "curation_has_override_tags":true, "curation_filter_flag":false }`
+- JSON: `{ "event":"search", "collection":"books", "curation_pinned_count":2, "curation_hidden_count":1, "curation_has_override_tags":true, "curation_filter_flag":false }`
 
 ```mermaid
 sequenceDiagram

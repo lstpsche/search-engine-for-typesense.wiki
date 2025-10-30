@@ -160,7 +160,7 @@ SearchEngine.configure { |c| c.schema.retention.keep_last = 0 }
 - Per-collection override:
 
 ```ruby
-class SearchEngine::Product < SearchEngine::Base
+class SearchEngine::Book < SearchEngine::Base
   schema_retention keep_last: 2
 end
 ```

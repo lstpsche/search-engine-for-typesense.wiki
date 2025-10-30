@@ -30,7 +30,7 @@ See also: [Relation Guide](Relation%20Guide) and [Joins](Joins) for DSL context.
 ## Usage
 
 ```ruby
-SearchEngine::Product
+SearchEngine::Book
   .select(:id, :name)
   .exclude(:internal_score)
 ```
@@ -129,7 +129,7 @@ Backed by:
 # initializer
 SearchEngine.configure { |c| c.selection = OpenStruct.new(strict_missing: false) }
 # per relation
-rel = SearchEngine::Product.select(:id).options(selection: { strict_missing: true })
+rel = SearchEngine::Book.select(:id).options(selection: { strict_missing: true })
 ```
 
 ### Propagation and enforcement

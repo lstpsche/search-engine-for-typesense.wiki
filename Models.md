@@ -96,6 +96,93 @@ Notes:
 - `:id` may be provided explicitly; otherwise it is computed via `identify_by`. If absent, Typesense may generate one.
 - By default, targets the alias (logical) collection; pass `into: "physical_name"` to override.
 
+### Mapping source data to model instances (`.from`)
+
+Use `Model.from(data, mode: :instance)` to map source data (ActiveRecord instances or SQL results) onto the model's schema and return hydrated instances or hashes. This uses the same mapping logic defined in your `index` DSL but does not make any Typesense API calls.
+
+The method accepts input corresponding to your configured source type:
+
+- **`:active_record` source**: Accepts an ActiveRecord instance or an Array of instances. Output preserves input shape (single instance → single instance, array → array).
+- **`:sql` source**: Accepts a SQL String, executes it internally to fetch rows, and always returns an Array of results (even when a single row is returned).
+
+#### ActiveRecord source examples
+
+```ruby
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
+  attribute :title, :string
+  attribute :author_id, :integer
+
+  index do
+    source :active_record, model: ::Book
+    map do |r|
+      { title: r.title, author_id: r.author_id }
+    end
+  end
+end
+
+# Single instance → single instance
+book = SearchEngine::Book.from(::Book.first)
+#=> #<SearchEngine::Book @id="1" @title="The Ruby Guide" @author_id=123>
+
+# Array → array
+books = SearchEngine::Book.from([::Book.first, ::Book.second])
+#=> [#<SearchEngine::Book ...>, #<SearchEngine::Book ...>]
+```
+
+#### SQL source examples
+
+```ruby
+class SearchEngine::Book < SearchEngine::Base
+  collection :books
+  attribute :title, :string
+  attribute :author_id, :integer
+
+  index do
+    source :sql, sql: "SELECT id, title, author_id FROM books"
+    map do |row|
+      { title: row['title'], author_id: row['author_id'] }
+    end
+  end
+end
+
+# SQL always returns an array, even for single-row results
+books = SearchEngine::Book.from("SELECT id, title, author_id FROM books WHERE id = 1")
+#=> [#<SearchEngine::Book @id="1" @title="The Ruby Guide" @author_id=123>]
+```
+
+#### Hash mode
+
+Pass `mode: :hash` to return `HashWithIndifferentAccess` documents instead of model instances. This is useful when you need raw hash data or want to avoid hydration overhead.
+
+```ruby
+# Returns HashWithIndifferentAccess with both symbol and string keys
+doc = SearchEngine::Book.from(::Book.first, mode: :hash)
+#=> {"id"=>"1", :id=>"1", "title"=>"The Ruby Guide", :title=>"The Ruby Guide", ...}
+
+# Access with either key type
+doc[:title]   #=> "The Ruby Guide"
+doc['title']  #=> "The Ruby Guide"
+```
+
+#### Behavior and validation
+
+- **Mapping**: Uses the same `map` block and schema validation as defined in your `index` DSL.
+- **No Typesense calls**: This method only performs local mapping and validation; it does not interact with Typesense.
+- **Schema validation**: Validates mapped documents against the compiled schema (required fields, types, etc.).
+- **Shape preservation**: For ActiveRecord sources, single input → single output, array input → array output. For SQL sources, output is always an array.
+- **Source requirement**: The model must have a `source` defined in its `index` DSL (`:active_record` or `:sql`). Models using only `partition_fetch` without a `source` declaration will raise an error.
+
+#### Error cases
+
+- Missing mapper: Raises `SearchEngine::Errors::InvalidParams` if no `map` block is defined.
+- Missing source: Raises `SearchEngine::Errors::InvalidParams` if no `source` is defined in the `index` DSL.
+- Invalid mode: Raises `SearchEngine::Errors::InvalidOption` if `mode` is not `:instance` or `:hash`.
+- Type mismatch: For ActiveRecord sources, raises `SearchEngine::Errors::InvalidParams` if input is not an instance of the configured model class.
+- Unsupported source: Raises `SearchEngine::Errors::InvalidOption` for source types other than `:active_record` or `:sql`.
+
+Backlinks: [Indexer](Indexer), [Schema](Schema)
+
 ### Custom instance methods
 
 Hydrated results are instances of your model class, so any instance methods you define are available on results.

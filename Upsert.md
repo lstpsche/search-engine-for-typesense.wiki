@@ -98,6 +98,8 @@ Both single and bulk helpers accept the same optional keywords:
 * **Hybrid flows:** combine with `.mapped_data_for` when your application already builds the mapped
   document (e.g., for audit snapshots).
 
+> **Related:** For mapping source data without upserting to Typesense, use `.from(data, mode: :hash)` to get mapped hashes, or `.from(data, mode: :instance)` to get hydrated model instances. See [Models → Mapping source data](Models#mapping-source-data-to-model-instances-from) for details.
+
 ### Comparison: Create vs Upsert
 
 | Feature | `.create` | `.upsert` / `.upsert_bulk` |

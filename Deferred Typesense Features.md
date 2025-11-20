@@ -162,14 +162,14 @@ Per capability:
 ---
 
 ## Sources
-- [TS‑SearchParams] Typesense — Search Parameters (versioned): `https://typesense.org/docs/0.25.x/api/search.html`
-- [TS‑Faceting] Typesense — Faceting (on Search Parameters page): `https://typesense.org/docs/0.25.x/api/search.html#faceting`
-- [TS‑Highlight] Typesense — Highlighting (on Search Parameters page): `https://typesense.org/docs/0.25.x/api/search.html#highlighting`
-- [TS‑Pagination] Typesense — Pagination (on Search Parameters page): `https://typesense.org/docs/0.25.x/api/search.html#pagination`
-- [TS‑Grouping] Typesense — Grouping results: `https://typesense.org/docs/0.25.x/api/search.html#grouping`
-- [TS‑MultiSearch] Typesense — Multi‑Search API: `https://typesense.org/docs/0.25.x/api/multi-search.html`
-- [TS‑Synonyms] Typesense — Synonyms API: `https://typesense.org/docs/0.25.x/api/synonyms.html`
-- [TS‑Stopwords] Typesense — Stopwords API: `https://typesense.org/docs/0.25.x/api/stopwords.html`
-- [TS‑FieldTypes] Typesense — Field types (`geopoint`): `https://typesense.org/docs/0.25.x/api/field-types.html`
-- [TS‑Geo] Typesense — Geo search (see Search Parameters and guides): `https://typesense.org/docs/0.25.x/api/search.html#geosearch`
-- [TS‑Vector] Typesense — Vector Search: `https://typesense.org/docs/0.25.x/api/vector-search.html`
+- [TS‑SearchParams] Typesense — Search Parameters (versioned): `https://typesense.org/docs/29.0/api/search.html`
+- [TS‑Faceting] Typesense — Faceting (on Search Parameters page): `https://typesense.org/docs/29.0/api/search.html#faceting`
+- [TS‑Highlight] Typesense — Highlighting (on Search Parameters page): `https://typesense.org/docs/29.0/api/search.html#highlighting`
+- [TS‑Pagination] Typesense — Pagination (on Search Parameters page): `https://typesense.org/docs/29.0/api/search.html#pagination`
+- [TS‑Grouping] Typesense — Grouping results: `https://typesense.org/docs/29.0/api/search.html#grouping`
+- [TS‑MultiSearch] Typesense — Multi‑Search API: `https://typesense.org/docs/29.0/api/multi-search.html`
+- [TS‑Synonyms] Typesense — Synonyms API: `https://typesense.org/docs/29.0/api/synonyms.html`
+- [TS‑Stopwords] Typesense — Stopwords API: `https://typesense.org/docs/29.0/api/stopwords.html`
+- [TS‑FieldTypes] Typesense — Field types (`geopoint`): `https://typesense.org/docs/29.0/api/field-types.html`
+- [TS‑Geo] Typesense — Geo search (see Search Parameters and guides): `https://typesense.org/docs/29.0/api/search.html#geosearch`
+- [TS‑Vector] Typesense — Vector Search: `https://typesense.org/docs/29.0/api/vector-search.html`
